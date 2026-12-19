@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Form } from "react-router";
+import { Form, redirect } from "react-router";
 import type { Route } from "./+types/sign-in";
 import Button from "@mui/material/Button";
 import IconButton from "@mui/material/IconButton";
@@ -11,8 +11,13 @@ import TextField from "@mui/material/TextField";
 import Visibility from "@mui/icons-material/Visibility";
 import VisibilityOff from "@mui/icons-material/VisibilityOff";
 
-import axios from "axios";
+import axios, { type AxiosResponse } from "axios";
 import { API_BASE_URL } from "~/lib/constants";
+import { updateAccessToken } from "~/features/user/userSlice";
+
+import { useAppDispatch } from "~/hooks";
+import { useNavigate } from "react-router";
+import { store } from "~/store";
 
 export async function clientAction({ request }: Route.ClientActionArgs) {
   let formData = await request.formData();
@@ -20,15 +25,18 @@ export async function clientAction({ request }: Route.ClientActionArgs) {
   let password = formData.get("password");
 
   try {
-    const response = await axios.post(`${API_BASE_URL}/auth/sign-in`);
-    console.log(response);
+    const response: AxiosResponse<{ status: string; accessToken: string }> =
+      await axios.post(`${API_BASE_URL}/auth/sign-in`, {
+        username,
+        password,
+      });
+
+    store.dispatch(updateAccessToken(response.data.accessToken));
+    return redirect("/topics");
+
   } catch (error) {
     console.error(error);
   }
-
-  //   let project = await someApi.updateProject({ title });
-  //   return project;
-  return { title: "test" };
 }
 
 export default function SignIn({ actionData }: Route.ComponentProps) {
@@ -88,7 +96,6 @@ export default function SignIn({ actionData }: Route.ComponentProps) {
           Submit
         </Button>
       </Form>
-      {actionData ? <p>{actionData.title} updated</p> : null}
     </div>
   );
 }
