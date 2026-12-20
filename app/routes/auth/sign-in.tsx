@@ -26,16 +26,23 @@ export async function clientAction({ request }: Route.ClientActionArgs) {
 
   try {
     const response: AxiosResponse<{ status: string; accessToken: string }> =
-      await axios.post(`${API_BASE_URL}/auth/sign-in`, {
-        username,
-        password,
-      });
+      await axios.post(
+        `${API_BASE_URL}/auth/sign-in`,
+        {
+          username,
+          password,
+        },
+        { withCredentials: true },
+      );
 
     store.dispatch(updateAccessToken(response.data.accessToken));
     return redirect("/topics");
-
   } catch (error) {
-    console.error(error);
+    if (axios.isAxiosError<{ status: string; error: string }>(error)) {
+      return { error: error.response?.data.error };
+    } else {
+      throw error;
+    }
   }
 }
 
@@ -95,6 +102,7 @@ export default function SignIn({ actionData }: Route.ComponentProps) {
         <Button variant="contained" type="submit">
           Submit
         </Button>
+        {actionData && <p>{actionData.error}</p>}
       </Form>
     </div>
   );
