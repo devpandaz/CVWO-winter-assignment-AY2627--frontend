@@ -56,7 +56,7 @@ export async function clientAction({ request }: Route.ClientActionArgs) {
 }
 
 export default function SignIn({ actionData }: Route.ComponentProps) {
-  const outlinedPasswordId = React.useId();
+  const passwordId = React.useId();
   const [showPassword, setShowPassword] = React.useState(false);
   const handleClickShowPassword = () => setShowPassword((show) => !show);
 
@@ -73,7 +73,7 @@ export default function SignIn({ actionData }: Route.ComponentProps) {
   };
 
   return (
-    <div>
+    <>
       <h1>Sign In</h1>
       <Form method="post">
         <TextField
@@ -83,11 +83,11 @@ export default function SignIn({ actionData }: Route.ComponentProps) {
           name="username"
         />
         <FormControl sx={{ m: 1, width: "25ch" }} variant="outlined">
-          <InputLabel htmlFor={`${outlinedPasswordId}-input`}>
+          <InputLabel htmlFor={`${passwordId}-input`}>
             Password
           </InputLabel>
           <OutlinedInput
-            id={`${outlinedPasswordId}-input`}
+            id={`${passwordId}-input`}
             type={showPassword ? "text" : "password"}
             endAdornment={
               <InputAdornment position="end">
@@ -113,6 +113,6 @@ export default function SignIn({ actionData }: Route.ComponentProps) {
         </Button>
         {actionData && <p>{actionData.error}</p>}
       </Form>
-    </div>
+    </>
   );
 }

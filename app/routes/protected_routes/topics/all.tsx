@@ -5,27 +5,16 @@ import { Form, redirect, useFetcher } from "react-router";
 import { store } from "~/store";
 import { refreshAccessToken } from "~/lib/utils";
 import { signOut, updateAccessToken } from "~/features/user/userSlice";
+import { Box, Card, Typography } from "@mui/material";
+import CardContent from "@mui/material/CardContent";
+import CardActions from "@mui/material/CardActions";
+import type { Topic } from "~/lib/types";
+import Fab from "@mui/material/Fab";
+import AddIcon from '@mui/icons-material/Add';
 
 export async function clientLoader({ params }: Route.ClientLoaderArgs) {
   try {
-    // to be continued: transform this to typescript types and put inside AxiosResponse
-    // just use some online tool
-    // [
-    //   {
-    //     name: "Sport",
-    //     displayName: "Sport",
-    //     description: "sport topic desc",
-    //     createdAt: "2026-12-16T14:09:57.26774+08:00",
-    //     updatedAt: "2026-12-16T14:09:57.26774+08:00",
-    //     deletedAt: null,
-    //     moderators: null,
-    //     posts: null,
-    //     followers: null,
-    //     bannedUsers: null,
-    //   },
-    // ];
-
-    const response: AxiosResponse<{}> = await axios.get(
+    const response: AxiosResponse<Topic[]> = await axios.get(
       `${API_BASE_URL}/topics/`,
       {
         headers: {
@@ -49,7 +38,7 @@ export async function clientLoader({ params }: Route.ClientLoaderArgs) {
 
             console.log("refreshed access token");
             // and then try the request again
-            const response: AxiosResponse<{}> = await axios.get(
+            const response: AxiosResponse<Topic[]> = await axios.get(
               `${API_BASE_URL}/topics/`,
               {
                 headers: {
@@ -83,13 +72,27 @@ export function HydrateFallback() {
   return <div>Loading...</div>;
 }
 
-export default function Product({ loaderData }: Route.ComponentProps) {
-  console.log(loaderData);
-  //   const { name, description } = loaderData;
+export default function Topics({ loaderData: topics }: Route.ComponentProps) {
   return (
-    <div>
-      {/* <h1>{name}</h1> */}
-      {/* <p>{description}</p> */}
-    </div>
+    <>
+      {topics.map((topic) => (
+        <Box key={topic.name} sx={{ minWidth: 275 }}>
+          <Card variant="outlined">
+            <CardContent>
+              <Typography variant="h5" component="div">
+                {topic.name}
+              </Typography>
+              <Typography sx={{ color: "text.secondary" }}>
+                {topic.description}
+              </Typography>
+            </CardContent>
+          </Card>
+        </Box>
+      ))}
+      <Fab variant="extended" color="primary" sx={{position: "fixed", bottom: 16, right: 16}}>
+        <AddIcon sx={{ mr: 1 }} />
+        New Topic
+      </Fab>
+    </>
   );
 }

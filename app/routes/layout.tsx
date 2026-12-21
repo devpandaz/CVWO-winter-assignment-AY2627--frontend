@@ -1,4 +1,4 @@
-import { Outlet, redirect, useFetcher, useNavigate } from "react-router";
+import { Link, Outlet, redirect, useFetcher, useNavigate } from "react-router";
 import type { Route } from "./+types/layout";
 import { store } from "~/store";
 import axios, { type AxiosResponse } from "axios";
@@ -30,7 +30,7 @@ import InputBase from "@mui/material/InputBase";
 import SearchIcon from "@mui/icons-material/Search";
 
 const pages = ["Products", "Pricing", "Blog"];
-const settings = ["Profile", "Account", "Dashboard", "Sign Out"];
+const settings = ["Profile", "Account", "Sign Out"];
 
 const Search = styled("div")(({ theme }) => ({
   position: "relative",
@@ -97,7 +97,9 @@ function ResponsiveAppBar() {
   const handleCloseUserMenu = () => {
     setAnchorElUser(null);
   };
+
   let navigate = useNavigate();
+
   async function onSignOut() {
     try {
       // to revoke refresh token from db (if any)
@@ -121,6 +123,12 @@ function ResponsiveAppBar() {
 
   function onUserMenuItemClicked(setting: string) {
     switch (setting) {
+      case "Profile":
+        navigate(`/user/${currentUser!.username}`);
+        break;
+      case "Account":
+        navigate("/account");
+        break;
       case "Sign Out":
         onSignOut();
         break;
