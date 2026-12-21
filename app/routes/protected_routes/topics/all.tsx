@@ -1,9 +1,10 @@
 import { API_BASE_URL } from "~/lib/constants";
 import type { Route } from "./+types/all";
 import axios, { type AxiosResponse } from "axios";
-import { redirect, useFetcher } from "react-router";
+import { Form, redirect, useFetcher } from "react-router";
 import { store } from "~/store";
 import { refreshAccessToken } from "~/lib/utils";
+import { signOut, updateAccessToken } from "~/features/user/userSlice";
 
 export async function clientLoader({ params }: Route.ClientLoaderArgs) {
   try {
@@ -28,7 +29,7 @@ export async function clientLoader({ params }: Route.ClientLoaderArgs) {
       `${API_BASE_URL}/topics/`,
       {
         headers: {
-          Authorization: `Bearer ${store.getState().user.accessToken}`,
+          Authorization: `Bearer ${store.getState().user!.accessToken}`,
         },
         redact: ["authorization"],
       },
@@ -37,34 +38,35 @@ export async function clientLoader({ params }: Route.ClientLoaderArgs) {
     return response.data;
   } catch (error) {
     if (axios.isAxiosError<string>(error)) {
+      if (error.status == 401) {
+        // Unauthorized
+        if (error.response?.data.trim() == "token is expired") {
+          try {
+            // access token have expired, "token is expired" error is returned from Golang backend jwtauth middleware
+            // so we try to refresh the access token,
+            // and update Redux state for access token
+            store.dispatch(updateAccessToken(await refreshAccessToken()));
 
-      console.log(error.response?.data);
-      // continue: if access token is expired, refresh it, then retry same request, if fails again go sign in page
-      // already implemented below, but the IF branch is somehow not reached, debug...
-      // after done debug MUST set back AccessTokenTTL in golang backend back to 15 minutes! (it is currently 0.5 mins for debug purpose)
-
-      if (error.response?.data == "token is expired") {
-
-        console.log("no?");
-
-        // access token have expired, "token is expired" error is returned from Go jwtauth middleware
-        // so we try to refresh the access token
-        refreshAccessToken();
-        // and then try the request again
-        try {
-          const response: AxiosResponse<{}> = await axios.get(
-            `${API_BASE_URL}/topics/`,
-            {
-              headers: {
-                Authorization: `Bearer ${store.getState().user.accessToken}`,
+            console.log("refreshed access token");
+            // and then try the request again
+            const response: AxiosResponse<{}> = await axios.get(
+              `${API_BASE_URL}/topics/`,
+              {
+                headers: {
+                  Authorization: `Bearer ${store.getState().user!.accessToken}`,
+                },
+                redact: ["authorization"],
               },
-              redact: ["authorization"],
-            },
-          );
+            );
 
-          return response.data;
-        } catch {
-          // still cannot, ask user sign in again
+            return response.data;
+          } catch {
+            console.error(error);
+            // either refreshAccessToken() failed, or after refreshing access token the original request still fails
+            // so we ask user sign in again
+            return redirect("/auth/sign-in");
+          }
+        } else {
           return redirect("/auth/sign-in");
         }
       } else {

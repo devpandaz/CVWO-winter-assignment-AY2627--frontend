@@ -13,7 +13,7 @@ import VisibilityOff from "@mui/icons-material/VisibilityOff";
 
 import axios, { type AxiosResponse } from "axios";
 import { API_BASE_URL } from "~/lib/constants";
-import { updateAccessToken } from "~/features/user/userSlice";
+import { signIn, updateAccessToken } from "~/features/user/userSlice";
 
 import { useAppDispatch } from "~/hooks";
 import { useNavigate } from "react-router";
@@ -25,17 +25,26 @@ export async function clientAction({ request }: Route.ClientActionArgs) {
   let password = formData.get("password");
 
   try {
-    const response: AxiosResponse<{ status: string; accessToken: string }> =
-      await axios.post(
-        `${API_BASE_URL}/auth/sign-in`,
-        {
-          username,
-          password,
-        },
-        { withCredentials: true },
-      );
+    const response: AxiosResponse<{
+      status: string;
+      username: string;
+      accessToken: string;
+    }> = await axios.post(
+      `${API_BASE_URL}/auth/sign-in`,
+      {
+        username,
+        password,
+      },
+      { withCredentials: true },
+    );
 
-    store.dispatch(updateAccessToken(response.data.accessToken));
+    store.dispatch(
+      signIn({
+        username: response.data.username,
+        accessToken: response.data.accessToken,
+      }),
+    );
+
     return redirect("/topics");
   } catch (error) {
     if (axios.isAxiosError<{ status: string; error: string }>(error)) {

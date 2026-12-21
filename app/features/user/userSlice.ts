@@ -4,13 +4,14 @@ import type { RootState } from "../../store"
 
 // Define a type for the slice state
 export interface UserState {
-  accessToken: string | null
+  username: string
+  accessToken: string
 }
 
+export type AuthState = UserState | null
+
 // Define the initial state using that type
-const initialState: UserState = {
-  accessToken: null
-}
+const initialState = null as AuthState
 
 export const userSlice = createSlice({
   name: 'user',
@@ -27,15 +28,24 @@ export const userSlice = createSlice({
     // },
     // Use the PayloadAction type to declare the contents of `action.payload`
     updateAccessToken: (state, action: PayloadAction<string>) => {
-      state.accessToken = action.payload
-    }
+      state!.accessToken = action.payload
+    },
+    signIn: (state, action: PayloadAction<{ username: string, accessToken: string }>) => {
+      return {
+        username: action.payload.username,
+        accessToken: action.payload.accessToken,
+      }
+    },
+    signOut: (state) => {
+      return null
+    },
   }
 })
 
 // Action creators are generated for each case reducer function
-export const { updateAccessToken } = userSlice.actions
+export const { updateAccessToken, signIn, signOut } = userSlice.actions
 
 // Other code such as selectors can use the imported `RootState` type
-export const selectAccessToken = (state: RootState) => state.user.accessToken
+export const selectCurrentUser = (state: RootState) => state.user
 
 export default userSlice.reducer
