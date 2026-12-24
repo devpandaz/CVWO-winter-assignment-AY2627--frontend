@@ -55,6 +55,7 @@ export async function fetchResource<T>(method: "get" | "post", uri: string, post
         if (axios.isAxiosError<string>(error)) {
             if (error.status == 401) {
                 // Unauthorized
+                try {
                 if (error.response?.data.trim() == "token is expired") {
                     try {
                         // access token have expired, "token is expired" error is returned from Golang backend jwtauth middleware
@@ -76,6 +77,9 @@ export async function fetchResource<T>(method: "get" | "post", uri: string, post
                 } else {
                     return redirect("/auth/sign-in");
                 }
+            } catch {
+                throw error
+            }
             } else {
                 throw error;
             }

@@ -1,3 +1,10 @@
+import CssBaseline from "@mui/material/CssBaseline";
+import useMediaQuery from "@mui/material/useMediaQuery";
+import {
+  ThemeProvider,
+  createTheme,
+  type PaletteMode,
+} from "@mui/material/styles";
 import { Link, Outlet, redirect, useFetcher, useNavigate } from "react-router";
 import type { Route } from "./+types/layout";
 import { store } from "~/store";
@@ -328,9 +335,10 @@ export function HydrateFallback() {
 
 export default function Layout() {
   return (
-    <div>
+    <>
+      <CssBaseline />
       <ResponsiveAppBar />
       <Outlet />
-    </div>
+    </>
   );
 }

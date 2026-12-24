@@ -1,5 +1,5 @@
 import { API_BASE_URL } from "~/lib/constants";
-import type { Route } from "./+types/all";
+import type { Route } from "./+types/list";
 import axios, { type AxiosResponse } from "axios";
 import { Form, Link, redirect, useFetcher } from "react-router";
 import { fetchResource, refreshAccessToken } from "~/lib/utils";
@@ -52,7 +52,7 @@ export default function Topics({ loaderData: topics }: Route.ComponentProps) {
         to="/topics/new"
         variant="extended"
         color="primary"
-        sx={{ position: "fixed", bottom: 16, right: 16 }}
+        // sx={{ position: "fixed", bottom: 16, right: 16 }}
       >
         <AddIcon sx={{ mr: 1 }} />
         New Topic

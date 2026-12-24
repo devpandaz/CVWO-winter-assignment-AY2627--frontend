@@ -11,7 +11,6 @@ import { Provider } from 'react-redux'
 
 import type { Route } from "./+types/root";
 import "./app.css";
-import CssBaseline from "@mui/material/CssBaseline";
 
 // MUI
 import "@fontsource/roboto/300.css";
@@ -53,7 +52,6 @@ export function Layout({ children }: { children: React.ReactNode }) {
 export default function App() {
   return (
     <Provider store={store}>
-      <CssBaseline />
       <Outlet />
     </Provider>
   );

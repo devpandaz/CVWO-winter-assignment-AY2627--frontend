@@ -74,6 +74,8 @@ export default function NewTopic({ actionData }: Route.ComponentProps) {
           label="Description"
           variant="outlined"
           name="description"
+          multiline
+          rows={4}
         />
         <Button variant="contained" type="submit">
           Submit

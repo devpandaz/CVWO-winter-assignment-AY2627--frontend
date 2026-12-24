@@ -14,12 +14,16 @@ export interface Topic {
 
     moderationsByCurrentUser: Permission[] | null
 }
+export interface Post {
+
+}
 export interface Permission {
+    id: number,
     name:        "Everything" | "Followers" | "Config" | "Posts & Comments";
     description: string;
 }
 
 export interface Moderator {
-    user: {id: number, name: string}
+    user: {ID: number, name: string}
     permissions: Permission[]
 }

@@ -63,6 +63,7 @@ export default function SignUp({ actionData }: Route.ComponentProps) {
           label="Email"
           variant="outlined"
           name="email"
+          type="email"
         />
         <TextField
           id="outlined-basic"

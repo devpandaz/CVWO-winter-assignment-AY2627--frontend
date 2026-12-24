@@ -7,15 +7,23 @@ export default [
             [
                 index("routes/protected_routes/home.tsx"),
                 ...prefix("topics", [
-                    index("routes/protected_routes/topics/all.tsx"),
+                    index("routes/protected_routes/topics/list.tsx"),
                     route("new", "routes/protected_routes/topics/new.tsx"),
-                    route(":name", "routes/protected_routes/topics/topic/view.tsx", [
+                    route(":topicName", "routes/protected_routes/topics/topic/view.tsx", [
+                        ...prefix("posts", [
+                            index("routes/protected_routes/topics/topic/posts/list.tsx"),
+                            route("new", "routes/protected_routes/topics/topic/posts/new.tsx"),
+                            ...prefix(":postID", [
+                                index("routes/protected_routes/topics/topic/posts/view.tsx"),
+                            ])
+                        ]),
                         route("edit", "routes/protected_routes/topics/topic/edit.tsx"),
-                        route("posts", "routes/protected_routes/topics/topic/posts.tsx"),
                         route("followers", "routes/protected_routes/topics/topic/followers.tsx"),
                         ...prefix("moderators", [
                             index("routes/protected_routes/topics/topic/moderators/list.tsx"),
                             route("delete", "routes/protected_routes/topics/topic/moderators/delete.tsx"),
+                            route("edit", "routes/protected_routes/topics/topic/moderators/edit.tsx"),
+                            route("new", "routes/protected_routes/topics/topic/moderators/new.tsx"),
                         ])
                     ]),
                 ]),

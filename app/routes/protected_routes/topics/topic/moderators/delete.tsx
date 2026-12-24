@@ -32,7 +32,7 @@ export async function clientAction({
 }: Route.ClientActionArgs) {
   try {
     let formData = await request.formData();
-    let moderatorUID = formData.get("moderatorUID");
+    let moderatorUID = Number(formData.get("moderatorUID"));
     await fetchResource("post", `/topics/${params.name}/moderators/delete`, {uid: moderatorUID});
 
   } catch (error) {

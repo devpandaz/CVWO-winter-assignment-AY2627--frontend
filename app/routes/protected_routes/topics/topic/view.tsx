@@ -8,10 +8,27 @@ import { ViewTransition } from "react";
 import { Form, Link, NavLink, Outlet, useFetcher } from "react-router";
 import axios from "axios";
 import { API_BASE_URL } from "~/lib/constants";
+import { useUserCanModerate } from "./moderators/hooks";
+import { topicContext } from "./context";
 
-export async function clientLoader({ params }: Route.ClientLoaderArgs) {
-  const topic = await fetchResource<Topic>("get", `/topics/${params.name}`);
-  return topic;
+// Client-side middleware
+const setTopicContextMiddleware: Route.ClientMiddlewareFunction = async (
+  { context, params },
+  next,
+) => {
+  const topic = await fetchResource<Topic>("get", `/topics/${params.topicName}`);
+  context.set(topicContext, topic as Topic);
+};
+
+export const clientMiddleware: Route.ClientMiddlewareFunction[] = [
+  setTopicContextMiddleware,
+];
+
+export async function clientLoader({
+  params,
+  context,
+}: Route.ClientLoaderArgs) {
+  return context.get(topicContext);
 }
 
 // HydrateFallback is rendered while the client loader is running
@@ -21,7 +38,7 @@ export function HydrateFallback() {
 
 export async function clientAction({ params }: Route.ClientActionArgs) {
   try {
-    await fetchResource("post", `/topics/${params.name}/toggle-follow`, {});
+    await fetchResource("post", `/topics/${params.topicName}/toggle-follow`, {});
   } catch (error) {
     if (axios.isAxiosError<{ status: string; error: string }>(error)) {
       return { error: error.response?.data.error };
@@ -38,20 +55,9 @@ export default function Topics({
 }: Route.ComponentProps) {
   console.log(topic);
 
-  const basePath = `/topics/${params.name}`;
+  const basePath = `/topics/${params.topicName}`;
 
-  function canModerate(what: Permission["name"]): boolean {
-    if (topic.moderationsByCurrentUser === null) {
-      return false;
-    }
-    if (
-      topic.moderationsByCurrentUser.length == 1 &&
-      topic.moderationsByCurrentUser[0].name == "Everything"
-    ) {
-      return true;
-    }
-    return topic.moderationsByCurrentUser.some((m) => m.name == what);
-  }
+  const userCanModerate = useUserCanModerate(topic.moderationsByCurrentUser);
 
   return (
     <>
@@ -60,7 +66,10 @@ export default function Topics({
           <Typography variant="h5" component="div">
             {topic.name}
           </Typography>
-          <Typography sx={{ color: "text.secondary" }}>
+          <Typography variant="h6" component="div">
+            {topic.displayName}
+          </Typography>
+          <Typography sx={{ color: "text.secondary", whiteSpace:"pre-wrap" }}>
             {topic.description}
           </Typography>
           {topic.moderationsByCurrentUser === null && (
@@ -74,12 +83,10 @@ export default function Topics({
         </CardContent>
         <CardActions>
           <ButtonGroup variant="outlined" aria-label="Basic button group">
-            {canModerate("Posts & Comments") && (
-              <Button component={NavLink} to={`${basePath}/posts`} size="small">
-                Posts
-              </Button>
-            )}
-            {canModerate("Followers") && (
+            <Button component={NavLink} to={`${basePath}/posts`} size="small">
+              Posts
+            </Button>
+            {userCanModerate("Followers") && (
               <Button
                 component={NavLink}
                 to={`${basePath}/followers`}
@@ -88,7 +95,7 @@ export default function Topics({
                 Followers
               </Button>
             )}
-            {canModerate("Everything") && (
+            {userCanModerate("Everything") && (
               // only "Everything" permission can manage moderators and their permissions
               <Button
                 component={NavLink}
@@ -98,7 +105,7 @@ export default function Topics({
                 Moderators
               </Button>
             )}
-            {canModerate("Config") && (
+            {userCanModerate("Config") && (
               <Button component={NavLink} to={`${basePath}/edit`} size="small">
                 Edit Look and Feel
               </Button>
