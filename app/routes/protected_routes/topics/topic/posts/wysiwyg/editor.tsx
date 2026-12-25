@@ -39,7 +39,7 @@ function fileListToImageFiles(fileList: FileList): File[] {
   });
 }
 
-export default function useEditor() {
+export default function useEditor(initialContent?: string) {
   const extensions = useExtensions({
     placeholder: "Add your post body here...",
   });
@@ -131,16 +131,13 @@ export default function useEditor() {
       [handleNewImageFiles],
     );
 
-  const [submittedContent, setSubmittedContent] = useState("");
-
   return {
     rteRef,
     editor: (
-      <>
         <RichTextEditor
           ref={rteRef}
           extensions={extensions}
-          // content={exampleContent}
+          content={initialContent}
           editable={isEditable}
           editorProps={{
             attributes: {
@@ -225,36 +222,6 @@ export default function useEditor() {
             </>
           )}
         </RichTextEditor>
-
-        <Typography variant="h5" component="h2" sx={{ mt: 5 }}>
-          Saved result:
-        </Typography>
-
-        {submittedContent ? (
-          <>
-            <pre style={{ marginTop: 10, overflow: "auto", maxWidth: "100%" }}>
-              <code>{submittedContent}</code>
-            </pre>
-
-            <Box sx={{ mt: 3 }}>
-              <Typography variant="overline" sx={{ mb: 2 }}>
-                Read-only saved snapshot:
-              </Typography>
-
-              <RichTextReadOnly
-                content={submittedContent}
-                extensions={extensions}
-              />
-            </Box>
-          </>
-        ) : (
-          <>
-            Press “Save” above to show the HTML markup for the editor content.
-            Typically you’d use a similar <code>editor.getHTML()</code> approach
-            to save your data in a form.
-          </>
-        )}
-      </>
     ),
   };
 }

@@ -15,6 +15,12 @@ export default [
                             route("new", "routes/protected_routes/topics/topic/posts/new.tsx"),
                             ...prefix(":postID", [
                                 index("routes/protected_routes/topics/topic/posts/view.tsx"),
+                                route("edit", "routes/protected_routes/topics/topic/posts/edit.tsx"),
+                                route("delete", "routes/protected_routes/topics/topic/posts/delete.tsx"),
+                                route("upvote", "routes/protected_routes/topics/topic/posts/upvote.tsx"),
+                                route("downvote", "routes/protected_routes/topics/topic/posts/downvote.tsx"),
+                                route("remove-upvote", "routes/protected_routes/topics/topic/posts/remove-upvote.tsx"),
+                                route("remove-downvote", "routes/protected_routes/topics/topic/posts/remove-downvote.tsx"),
                             ])
                         ]),
                         route("edit", "routes/protected_routes/topics/topic/edit.tsx"),
@@ -27,7 +33,7 @@ export default [
                         ])
                     ]),
                 ]),
-                route("user/:username", "routes/protected_routes/user-profile.tsx"),
+                route("users/:username", "routes/protected_routes/user-profile.tsx"),
                 ...prefix("account", [
                     index("routes/protected_routes/account/home.tsx"),
                     route("change-password", "routes/protected_routes/account/change-password.tsx"),

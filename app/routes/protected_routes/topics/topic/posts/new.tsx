@@ -17,7 +17,7 @@ import useEditor from "./wysiwyg/editor";
 import { API_BASE_URL } from "~/lib/constants";
 import axios, { type AxiosResponse } from "axios";
 import { topicContext } from "../context";
-import type { Topic } from "~/lib/types";
+import type { Post, Topic } from "~/lib/types";
 import { store } from "~/store";
 import { Form, redirect, useFetcher } from "react-router";
 import { TextField } from "@mui/material";
@@ -30,13 +30,11 @@ export async function clientAction({
   let formData = await request.formData();
   let postTitle = formData.get("postTitle");
   let postBody = formData.get("postBody");
-  console.log(postTitle);
-  console.log(postBody);
 
   const topic = context.get(topicContext);
 
   try {
-    const response = await axios.post<{id: number}>(
+    const response = await axios.post<Post>(
       `${API_BASE_URL}/topics/${topic.name}/posts/new`,
       {
         title: postTitle,
@@ -49,7 +47,7 @@ export async function clientAction({
         redact: ["authorization"],
       },
     );
-    return redirect(`/topics/${topic.name}/posts/${response.data.id}`)
+    return redirect(`/topics/${topic.name}/posts/${response.data.ID}`)
   } catch (error) {
     if (axios.isAxiosError<{ status: string; error: string }>(error)) {
       return { error: error.response?.data.error };
@@ -66,7 +64,7 @@ export async function clientLoader({
   return context.get(topicContext);
 }
 
-export default function App({
+export default function NewPost({
   params,
   loaderData: topic,
 }: Route.ComponentProps) {

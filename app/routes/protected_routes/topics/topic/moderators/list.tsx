@@ -60,7 +60,7 @@ export async function clientLoader({
   try {
     const moderators = (await fetchResource<ModeratorType[]>(
       "get",
-      `/topics/${params.name}/moderators`,
+      `/topics/${params.topicName}/moderators`,
     )) as ModeratorType[];
 
     // put "Everything" moderators above on top
@@ -196,7 +196,7 @@ export default function Moderators({
       <List>
         {moderators.map((moderator) => (
           <Moderator
-            topicName={params.name}
+            topicName={params.topicName}
             moderator={moderator}
             onlyOneEverythingModeratorLeft={onlyOneEverythingModeratorLeft}
           />

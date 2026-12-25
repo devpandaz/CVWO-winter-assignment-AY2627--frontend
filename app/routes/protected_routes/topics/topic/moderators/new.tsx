@@ -47,7 +47,7 @@ export async function clientAction({
       checkboxStates[permissionName as Permission["name"]] = true;
     });
 
-    await fetchResource("post", `/topics/${params.name}/moderators/new`, {
+    await fetchResource("post", `/topics/${params.topicName}/moderators/new`, {
       username,
       checkboxStates,
     });

@@ -33,7 +33,7 @@ export async function clientAction({
   try {
     let formData = await request.formData();
     let moderatorUID = Number(formData.get("moderatorUID"));
-    await fetchResource("post", `/topics/${params.name}/moderators/delete`, {uid: moderatorUID});
+    await fetchResource("post", `/topics/${params.topicName}/moderators/delete`, {uid: moderatorUID});
 
   } catch (error) {
     if (axios.isAxiosError<{ status: string; error: string }>(error)) {

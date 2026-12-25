@@ -48,7 +48,7 @@ export async function clientAction({ params }: Route.ClientActionArgs) {
   }
 }
 
-export default function Topics({
+export default function Topic({
   loaderData: topic,
   params,
   actionData,
@@ -63,13 +63,10 @@ export default function Topics({
     <>
       <Card variant="outlined">
         <CardContent>
-          <Typography variant="h5" component="div">
-            {topic.name}
-          </Typography>
           <Typography variant="h6" component="div">
             {topic.displayName}
           </Typography>
-          <Typography sx={{ color: "text.secondary", whiteSpace:"pre-wrap" }}>
+          <Typography sx={{ color: 'text.secondary', fontSize: 14 }}>
             {topic.description}
           </Typography>
           {topic.moderationsByCurrentUser === null && (
