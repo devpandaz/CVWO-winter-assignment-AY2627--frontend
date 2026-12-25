@@ -12,7 +12,7 @@ import type { Post, Topic } from "~/lib/types";
 import Fab from "@mui/material/Fab";
 import AddIcon from "@mui/icons-material/Add";
 import { topicContext } from "../context";
-import { PostCardContent } from "./view";
+import { PostCard } from "./components";
 
 export async function clientLoader({
   params,
@@ -37,7 +37,7 @@ export default function Posts({ loaderData, params }: Route.ComponentProps) {
     <>
       {posts.map((post) => (
         <Box key={post.ID} sx={{ minWidth: 275 }}>
-          <PostCardContent post={post} topic={topic} detailed={false} />
+          <PostCard post={post} topic={topic} detailed={false} />
         </Box>
       ))}
 

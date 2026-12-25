@@ -19,10 +19,10 @@ import { useAppDispatch } from "~/hooks";
 import { useNavigate } from "react-router";
 import { store } from "~/store";
 import type { Post, Topic } from "~/lib/types";
-import { topicContext } from "../context";
+import { topicContext } from "../../context";
 import { fetchResource } from "~/lib/utils";
 import { Box } from "@mui/material";
-import useEditor from "./wysiwyg/editor";
+import useEditor from "../../../../../../components/wysiwyg/editor";
 
 export async function clientAction({
   params,

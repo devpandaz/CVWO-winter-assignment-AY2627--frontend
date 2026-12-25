@@ -1,6 +1,6 @@
 import * as React from "react";
 import { Form, redirect, useFetcher } from "react-router";
-import type { Route } from "./+types/remove-downvote";
+import type { Route } from "./+types/remove-upvote";
 import Button from "@mui/material/Button";
 import IconButton from "@mui/material/IconButton";
 import OutlinedInput from "@mui/material/OutlinedInput";
@@ -19,10 +19,10 @@ import { useAppDispatch } from "~/hooks";
 import { useNavigate } from "react-router";
 import { store } from "~/store";
 import type { Post, Topic } from "~/lib/types";
-import { topicContext } from "../context";
+import { topicContext } from "../../context";
 import { fetchResource } from "~/lib/utils";
 import { Box } from "@mui/material";
-import useEditor from "./wysiwyg/editor";
+import useEditor from "../../../../../../components/wysiwyg/editor";
 
 export async function clientAction({
   request,
@@ -31,7 +31,7 @@ export async function clientAction({
   try {
     await fetchResource(
       "post",
-      `/topics/${params.topicName}/posts/${params.postID}/remove-downvote`,
+      `/topics/${params.topicName}/posts/${params.postID}/remove-upvote`,
       {},
     );
   } catch (error) {

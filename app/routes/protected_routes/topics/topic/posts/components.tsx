@@ -1,5 +1,5 @@
-import type { Permission, Post, Topic } from "~/lib/types";
-import { useAppSelector, useAppDispatch } from "../../../../../hooks";
+import type { Comment, Permission, Post, Topic } from "~/lib/types";
+import { useAppSelector, useAppDispatch } from "~/hooks";
 import ThumbUpOffAltIcon from "@mui/icons-material/ThumbUpOffAlt";
 import ThumbDownOffAltIcon from "@mui/icons-material/ThumbDownOffAlt";
 import CardActionArea from "@mui/material/CardActionArea";
@@ -7,7 +7,7 @@ import ThumbUpIcon from "@mui/icons-material/ThumbUp";
 import ThumbDownIcon from "@mui/icons-material/ThumbDown";
 import IconButton from "@mui/material/IconButton";
 import { fetchResource } from "~/lib/utils";
-import type { Route } from "./+types/view";
+import type { Route } from "../+types/view";
 import { Box, Button, ButtonGroup, Card, Typography } from "@mui/material";
 import CardContent from "@mui/material/CardContent";
 import CardActions from "@mui/material/CardActions";
@@ -20,36 +20,11 @@ import { topicContext } from "../context";
 // Adds support for English language.
 import "react-time-ago/locale/en";
 import { RichTextReadOnly } from "mui-tiptap";
-import useExtensions from "./wysiwyg/useExtensions";
+import useExtensions from "~/components/wysiwyg/useExtensions";
 import ReactTimeAgo from "react-time-ago";
 import { ThumbDown, ThumbUp } from "@mui/icons-material";
 
-export async function clientLoader({
-  params,
-  context,
-}: Route.ClientLoaderArgs) {
-  const post = await fetchResource<Post>(
-    "get",
-    `/topics/${params.topicName}/posts/${params.postID}`,
-  );
-  return { post: post as Post, topic: context.get(topicContext) };
-}
-
-// HydrateFallback is rendered while the client loader is running
-export function HydrateFallback() {
-  return <div>Loading...</div>;
-}
-
-const bull = (
-  <Box
-    component="span"
-    sx={{ display: "inline-block", mx: "2px", transform: "scale(0.8)" }}
-  >
-    •
-  </Box>
-);
-
-export function PostCardContent({
+export function PostCard({
   post,
   topic,
   detailed = true,
@@ -64,6 +39,14 @@ export function PostCardContent({
   const basePath = `/topics/${topic.name}/posts/${post.ID}`;
 
   let fetcher = useFetcher();
+  const bull = (
+    <Box
+      component="span"
+      sx={{ display: "inline-block", mx: "2px", transform: "scale(0.8)" }}
+    >
+      •
+    </Box>
+  );
 
   const postMetadata = (
     <>
@@ -149,7 +132,7 @@ export function PostCardContent({
         )}
         {(post.user.name == currentUser?.username ||
           userCanModerate("Posts & Comments")) && (
-          // owner of post can edit post, AND also moderator with "Posts & Comments" permission
+          // owner of post can delete post, AND also moderator with "Posts & Comments" permission
           <Button
             size="small"
             onClick={() => {
@@ -170,14 +153,124 @@ export function PostCardContent({
   );
 }
 
-export default function ViewPost({
-  loaderData,
-  params,
-  actionData,
-}: Route.ComponentProps) {
-  const { post, topic } = loaderData;
+export function CommentCard({
+  topic,
+  post,
+  comment,
+}: {
+  topic: Topic;
+  post: Post;
+  comment: Comment;
+}) {
+  const currentUser = useAppSelector((state) => state.user);
+  const extensions = useExtensions();
+  const userCanModerate = useUserCanModerate(topic.moderationsByCurrentUser);
+  const basePath = `/topics/${topic.name}/posts/${post.ID}/comments/${comment.ID}`;
 
-  console.log(post);
+  let fetcher = useFetcher();
+  const bull = (
+    <Box
+      component="span"
+      sx={{ display: "inline-block", mx: "2px", transform: "scale(0.8)" }}
+    >
+      •
+    </Box>
+  );
 
-  return <PostCardContent post={post} topic={topic} />;
+  const commentMetadata = (
+    <>
+      <Typography sx={{ color: "text.secondary", fontSize: 14 }}>
+        <Link to={`/users/${comment.user.name}`}>{comment.user.name}</Link>
+        {bull}
+        <ReactTimeAgo date={comment.CreatedAt} locale="en" />
+      </Typography>
+    </>
+  );
+
+  return (
+    <>
+      <Card
+        variant="outlined"
+        sx={{
+          paddingLeft:
+            comment.path == "" ? 0 : (5 * comment.path.split(".").length),
+        }}
+      >
+        <CardContent>
+          {commentMetadata}
+          <RichTextReadOnly content={comment.body} extensions={extensions} />
+        </CardContent>
+        <CardActions>
+          <IconButton
+            aria-label="upvote"
+            onClick={() => {
+              fetcher.submit(
+                {},
+                {
+                  action: `${basePath}/${comment.upvotedByCurrentUser === null || comment.upvotedByCurrentUser === false ? "upvote" : "remove-upvote"}`,
+                  method: "post",
+                },
+              );
+            }}
+          >
+            {comment.upvotedByCurrentUser === null ||
+            comment.upvotedByCurrentUser === false ? (
+              <ThumbUpOffAltIcon />
+            ) : (
+              <ThumbUpIcon />
+            )}
+          </IconButton>
+          {comment.upvotes}
+          <IconButton
+            aria-label="downvote"
+            onClick={() => {
+              fetcher.submit(
+                {},
+                {
+                  action: `${basePath}/${comment.upvotedByCurrentUser === null || comment.upvotedByCurrentUser === true ? "downvote" : "remove-downvote"}`,
+                  method: "post",
+                },
+              );
+            }}
+          >
+            {comment.upvotedByCurrentUser === null ||
+            comment.upvotedByCurrentUser === true ? (
+              <ThumbDownOffAltIcon />
+            ) : (
+              <ThumbDownIcon />
+            )}
+          </IconButton>
+
+          {comment.user.name == currentUser?.username && (
+            // only owner of comment can edit comment, NOT EVEN moderator
+            <Button component={NavLink} to={`${basePath}/edit`} size="small">
+              Edit
+            </Button>
+          )}
+          {(comment.user.name == currentUser?.username ||
+            userCanModerate("Posts & Comments")) && (
+            // owner of comment can delete comment, AND also moderator with "Posts & Comments" permission
+            <Button
+              size="small"
+              onClick={() => {
+                fetcher.submit(
+                  {},
+                  {
+                    action: `${basePath}/delete`,
+                    method: "post",
+                  },
+                );
+              }}
+            >
+              Delete
+            </Button>
+          )}
+        </CardActions>
+      </Card>
+      {comment.replies.map((r) => (
+        // recursively displays replies
+        <CommentCard topic={topic} post={post} comment={r} />
+      ))}
+    </>
+  );
 }
