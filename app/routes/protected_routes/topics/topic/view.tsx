@@ -53,7 +53,7 @@ export default function Topic({
   params,
   actionData,
 }: Route.ComponentProps) {
-  console.log(topic);
+  // console.log(topic);
 
   const basePath = `/topics/${params.topicName}`;
 

@@ -13,6 +13,7 @@ import {
   Button,
   ButtonGroup,
   Card,
+  Stack,
   TextField,
   Typography,
 } from "@mui/material";
@@ -31,6 +32,9 @@ import useExtensions from "~/components/wysiwyg/useExtensions";
 import ReactTimeAgo from "react-time-ago";
 import { ThumbDown, ThumbUp } from "@mui/icons-material";
 import useEditor from "~/components/wysiwyg/editor";
+import type { SnackbarCloseReason } from "@mui/material/Snackbar";
+import Snackbar from "@mui/material/Snackbar";
+import CloseIcon from "@mui/icons-material/Close";
 
 export function PostCard({
   post,
@@ -56,22 +60,40 @@ export function PostCard({
     </Box>
   );
 
+  const postIsDeleted = post.userID === null;
+
   const postMetadata = (
     <>
       {" "}
       <Typography sx={{ color: "text.secondary", fontSize: 14 }}>
-        <Link to={`/users/${post.user.name}`}>{post.user.name}</Link>
+        {postIsDeleted ? (
+          // comment was deleted
+          "[deleted]"
+        ) : (
+          <Link to={`/users/${post.user.name}`}>{post.user.name}</Link>
+        )}
         {bull}
         <ReactTimeAgo date={post.CreatedAt} locale="en" />
       </Typography>
       <Typography variant="h5" component="div">
-        {post.title}
+        {postIsDeleted ? "[deleted]" : post.title}
       </Typography>
     </>
   );
 
-  // continue with this postIsDeleted, similar to <CommentCard />
-  const postIsDeleted = post.userID === null;
+  const [copiedPostURLSnackbarOpen, setCopiedPostURLSnackbarOpen] =
+    React.useState(false);
+
+  const handleCloseCopiedPostURLSnackbar = (
+    event: React.SyntheticEvent | Event,
+    reason?: SnackbarCloseReason,
+  ) => {
+    if (reason === "clickaway") {
+      return;
+    }
+
+    setCopiedPostURLSnackbarOpen(false);
+  };
 
   return (
     <Card variant="outlined">
@@ -79,11 +101,13 @@ export function PostCard({
         {detailed ? (
           <>
             {postMetadata}
-            <RichTextReadOnly
-              content={post.body}
-              extensions={extensions}
-              sx={{ border: "1px solid black" }}
-            />
+            {!postIsDeleted && (
+              <RichTextReadOnly
+                content={post.body}
+                extensions={extensions}
+                sx={{ border: "1px solid black" }}
+              />
+            )}
           </>
         ) : (
           <CardActionArea
@@ -97,6 +121,7 @@ export function PostCard({
       <CardActions>
         <IconButton
           aria-label="upvote"
+          disabled={postIsDeleted}
           onClick={() => {
             fetcher.submit(
               {},
@@ -117,6 +142,7 @@ export function PostCard({
         {post.upvotes}
         <IconButton
           aria-label="downvote"
+          disabled={postIsDeleted}
           onClick={() => {
             fetcher.submit(
               {},
@@ -135,30 +161,46 @@ export function PostCard({
           )}
         </IconButton>
 
-        {post.user.name == currentUser?.username && (
+        {!postIsDeleted && post.user.name == currentUser?.username && (
           // only owner of post can edit post, NOT EVEN moderator
           <Button component={NavLink} to={`${basePath}/edit`} size="small">
             Edit
           </Button>
         )}
-        {(post.user.name == currentUser?.username ||
-          userCanModerate("Posts & Comments")) && (
-          // owner of post can delete post, AND also moderator with "Posts & Comments" permission
-          <Button
-            size="small"
-            onClick={() => {
-              fetcher.submit(
-                {},
-                {
-                  action: `${basePath}/delete`,
-                  method: "post",
-                },
-              );
-            }}
-          >
-            Delete
-          </Button>
-        )}
+        {!postIsDeleted &&
+          (post.user.name == currentUser?.username ||
+            userCanModerate("Posts & Comments")) && (
+            // owner of post can delete post, AND also moderator with "Posts & Comments" permission
+            <Button
+              size="small"
+              onClick={() => {
+                fetcher.submit(
+                  {},
+                  {
+                    action: `${basePath}/delete`,
+                    method: "post",
+                  },
+                );
+              }}
+            >
+              Delete
+            </Button>
+          )}
+        <Button
+          size="small"
+          onClick={async () => {
+            await navigator.clipboard.writeText(window.location.href);
+            setCopiedPostURLSnackbarOpen(true);
+          }}
+        >
+          Share
+        </Button>
+        <Snackbar
+          open={copiedPostURLSnackbarOpen}
+          autoHideDuration={5000}
+          onClose={handleCloseCopiedPostURLSnackbar}
+          message="Copied Post URL to clipboard."
+        />
       </CardActions>
     </Card>
   );
@@ -181,6 +223,7 @@ export function CommentCard({
   const basePath = `/topics/${topic.name}/posts/${post.ID}/comments/${comment.ID}`;
 
   let fetcher = useFetcher();
+
   const bull = (
     <Box
       component="span"
@@ -199,7 +242,16 @@ export function CommentCard({
           // comment was deleted
           "[deleted]"
         ) : (
-          <Link to={`/users/${comment.user.name}`}>{comment.user.name}</Link>
+          <>
+            <Link to={`/users/${comment.user.name}`}>{comment.user.name}</Link>
+            {comment.user.ID == post.userID && (
+              <span
+                style={{ marginLeft: 5, fontWeight: "bold", color: "blue" }}
+              >
+                OP
+              </span>
+            )}
+          </>
         )}
         {bull}
         <ReactTimeAgo date={comment.CreatedAt} locale="en" />
@@ -280,6 +332,9 @@ export function CommentCard({
             aria-label="upvote"
             disabled={commentIsDeleted}
             onClick={() => {
+              console.log(
+                `${comment.upvotedByCurrentUser === null || comment.upvotedByCurrentUser === false ? "upvote" : "remove-upvote"}`,
+              );
               fetcher.submit(
                 {},
                 {
@@ -383,9 +438,10 @@ export function NewComment({
   post: Post;
   parentComment?: Comment;
 }) {
-  const replyingToThePostItself = parentComment === undefined
+  const replyingToThePostItself = parentComment === undefined;
   const { rteRef, editor } = useEditor(
-      replyingToThePostItself ? "Join the conversation"
+    replyingToThePostItself
+      ? "Join the conversation"
       : `Reply to ${parentComment.user.name}`,
   );
 
@@ -408,11 +464,11 @@ export function NewComment({
       },
     );
   }
-  const path =
-      replyingToThePostItself? ""
-      : parentComment.path == ""
-        ? `${parentComment.ID}`
-        : `${parentComment.path}.${parentComment.ID}`;
+  const path = replyingToThePostItself
+    ? ""
+    : parentComment.path == ""
+      ? `${parentComment.ID}`
+      : `${parentComment.path}.${parentComment.ID}`;
   const marginLeft =
     path == ""
       ? 0

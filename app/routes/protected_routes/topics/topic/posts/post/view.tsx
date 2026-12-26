@@ -61,14 +61,11 @@ export default function ViewPost({
 
   const [replying, setReplying] = React.useState(false);
 
-  const postIsDeleted = post.userID === null;
-
   return (
     <>
       <PostCard post={post} topic={topic} />
       <Button
         size="small"
-        disabled={postIsDeleted}
         onClick={() => {
           setReplying(true);
         }}
