@@ -110,9 +110,9 @@ export default function Topic({
           </ButtonGroup>
         </CardActions>
       </Card>
-      <ViewTransition>
+      {/* <ViewTransition> */}
         <Outlet />
-      </ViewTransition>
+      {/* </ViewTransition> */}
     </>
   );
 }

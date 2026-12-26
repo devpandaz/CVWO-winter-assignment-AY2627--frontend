@@ -20,6 +20,7 @@ import { useNavigate } from "react-router";
 import { store } from "~/store";
 import type { Topic } from "~/lib/types";
 import { topicContext } from "./context";
+import { fetchResource } from "~/lib/utils";
 
 export async function clientAction({
   params,
@@ -34,18 +35,13 @@ export async function clientAction({
   const topicToEdit = context.get(topicContext);
 
   try {
-    const response: AxiosResponse<Topic> = await axios.post(
-      `${API_BASE_URL}/topics/${topicToEdit.name}/edit`,
+    await fetchResource(
+      "post",
+      `/topics/${topicToEdit.name}/edit`,
       {
         name: topicToEdit.name,
         displayName,
         description,
-      },
-      {
-        headers: {
-          Authorization: `Bearer ${store.getState().user!.accessToken}`,
-        },
-        redact: ["authorization"],
       },
     );
     return { success: true };
@@ -94,9 +90,11 @@ export default function EditTopic({
         </Button>
         {actionData &&
           (actionData.success ? (
-            <p style={{color: "green"}}>Topic look and feel updated successfully.</p>
+            <p style={{ color: "green" }}>
+              Topic look and feel updated successfully.
+            </p>
           ) : (
-            <p style={{color: "red"}}>{actionData.error}</p>
+            <p style={{ color: "red" }}>{actionData.error}</p>
           ))}
       </Form>
     </>

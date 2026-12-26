@@ -1,3 +1,4 @@
+import React from "react";
 import type { Comment, Permission, Post, Topic } from "~/lib/types";
 import { useAppSelector, useAppDispatch } from "../../../../../../hooks";
 import ThumbUpOffAltIcon from "@mui/icons-material/ThumbUpOffAlt";
@@ -23,7 +24,9 @@ import { RichTextReadOnly } from "mui-tiptap";
 import useExtensions from "../../../../../../components/wysiwyg/useExtensions";
 import ReactTimeAgo from "react-time-ago";
 import { ThumbDown, ThumbUp } from "@mui/icons-material";
-import { CommentCard, PostCard } from "../components";
+import { CommentCard, NewComment, PostCard } from "../components";
+
+type ListCommentsResult = { count: number; comments: Comment[] };
 
 export async function clientLoader({
   params,
@@ -33,14 +36,14 @@ export async function clientLoader({
     "get",
     `/topics/${params.topicName}/posts/${params.postID}`,
   );
-  const comments = await fetchResource<Comment[]>(
+  const listCommentsResult = await fetchResource<ListCommentsResult>(
     "get",
     `/topics/${params.topicName}/posts/${params.postID}/comments`,
   );
   return {
     topic: context.get(topicContext),
     post: post as Post,
-    comments: comments as Comment[],
+    listCommentsResult: listCommentsResult as ListCommentsResult,
   };
 }
 
@@ -54,17 +57,31 @@ export default function ViewPost({
   params,
   actionData,
 }: Route.ComponentProps) {
-  const { post, topic, comments } = loaderData;
+  const { post, topic, listCommentsResult } = loaderData;
 
-  console.log(comments);
+  const [replying, setReplying] = React.useState(false);
+
+  const postIsDeleted = post.userID === null;
 
   return (
     <>
       <PostCard post={post} topic={topic} />
+      <Button
+        size="small"
+        disabled={postIsDeleted}
+        onClick={() => {
+          setReplying(true);
+        }}
+      >
+        Join the conversation
+      </Button>
+      {replying && <NewComment setReplying={setReplying} post={post} />}
       <p>
-      {comments.length == 0 ? "No comments yet." : `${comments.length} comments`}
+        {listCommentsResult.count == 0
+          ? "No comments yet."
+          : `${listCommentsResult.count} comments`}
       </p>
-      {comments.map((comment) => (
+      {listCommentsResult.comments.map((comment) => (
         <CommentCard post={post} topic={topic} comment={comment} />
       ))}
     </>

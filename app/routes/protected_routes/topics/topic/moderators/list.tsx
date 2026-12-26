@@ -133,7 +133,7 @@ export default function Moderators({
         handleClose();
       }
     }
-  }, [open, fetcher]);
+  }, [open, fetcher.data]);
 
   const onlyOneEverythingModeratorLeft =
     moderators.filter((m) => m.permissions.some((p) => p.name == "Everything"))

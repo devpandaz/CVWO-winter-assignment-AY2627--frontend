@@ -68,7 +68,7 @@ export default function Moderator({
         handleClose();
       }
     }
-  }, [open, fetcher]);
+  }, [open, fetcher.data]);
 
   const userCanModerate = useUserCanModerate(moderator.permissions);
 

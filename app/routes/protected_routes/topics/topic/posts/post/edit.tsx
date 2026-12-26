@@ -36,20 +36,15 @@ export async function clientAction({
   const topic = context.get(topicContext);
 
   try {
-    const response = await axios.post<Post>(
-      `${API_BASE_URL}/topics/${topic.name}/posts/${params.postID}/edit`,
+    const post = await fetchResource<Post>(
+      "post",
+      `/topics/${topic.name}/posts/${params.postID}/edit`,
       {
         title: newPostTitle,
         body: newPostBody,
       },
-      {
-        headers: {
-          Authorization: `Bearer ${store.getState().user!.accessToken}`,
-        },
-        redact: ["authorization"],
-      },
-    );
-    return redirect(`/topics/${topic.name}/posts/${params.postID}`)
+    ) as Post;
+    return redirect(`/topics/${topic.name}/posts/${post.ID}`)
   } catch (error) {
     if (axios.isAxiosError<{ status: string; error: string }>(error)) {
       return { error: error.response?.data.error };

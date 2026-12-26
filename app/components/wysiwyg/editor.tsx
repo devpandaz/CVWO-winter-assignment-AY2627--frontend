@@ -39,9 +39,9 @@ function fileListToImageFiles(fileList: FileList): File[] {
   });
 }
 
-export default function useEditor(initialContent?: string) {
+export default function useEditor(placeholder: string, initialContent?: string) {
   const extensions = useExtensions({
-    placeholder: "Add your post body here...",
+    placeholder: placeholder,
   });
   const rteRef = useRef<RichTextEditorRef>(null);
   const [isEditable, setIsEditable] = useState(true);

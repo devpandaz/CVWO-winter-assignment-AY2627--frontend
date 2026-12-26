@@ -27,7 +27,7 @@ export interface Post {
     body: string;
     upvotes: number;
     topicName: string;
-    userID: number;
+    userID: number | null;
     Comments: null;
     user: User
     upvotedByCurrentUser: boolean | null // true for up, false for down, or nil for neither (didnt vote)
@@ -35,18 +35,18 @@ export interface Post {
 
 
 export interface Comment {
-    ID:                   number;
-    CreatedAt:            Date;
-    UpdatedAt:            Date;
-    path:                 string;
-    body:                 string;
-    upvotes:              number;
-    Pinned:               boolean;
-    userID:               number;
-    user:                 User;
-    postID:               number;
+    ID: number;
+    CreatedAt: Date;
+    UpdatedAt: Date;
+    path: string;
+    body: string;
+    upvotes: number;
+    Pinned: boolean;
+    userID: number | null;
+    user: User;
+    postID: number;
     upvotedByCurrentUser: boolean | null; // true for up, false for down, or nil for neither (didnt vote)
-    
+
     replies: Comment[]
 }
 

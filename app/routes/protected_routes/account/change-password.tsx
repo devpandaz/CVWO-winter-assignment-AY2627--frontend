@@ -16,6 +16,7 @@ import type { AxiosResponse } from "axios";
 import axios from "axios";
 import { API_BASE_URL } from "~/lib/constants";
 import { signIn } from "~/features/user/userSlice";
+import { fetchResource } from "~/lib/utils";
 
 export async function clientAction({ request }: Route.ClientActionArgs) {
   let formData = await request.formData();
@@ -24,18 +25,13 @@ export async function clientAction({ request }: Route.ClientActionArgs) {
   let newPasswordAgain = formData.get("newPasswordAgain");
 
   try {
-    await axios.post(
-      `${API_BASE_URL}/auth/change-password`,
+    await fetchResource(
+      "post",
+      `/auth/change-password`,
       {
         oldPassword,
         newPassword,
         newPasswordAgain,
-      },
-      {
-        headers: {
-          Authorization: `Bearer ${store.getState().user!.accessToken}`,
-        },
-        redact: ["authorization"],
       },
     );
 

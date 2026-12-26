@@ -21,6 +21,7 @@ import type { Post, Topic } from "~/lib/types";
 import { store } from "~/store";
 import { Form, redirect, useFetcher } from "react-router";
 import { TextField } from "@mui/material";
+import { fetchResource } from "~/lib/utils";
 
 export async function clientAction({
   params,
@@ -34,20 +35,15 @@ export async function clientAction({
   const topic = context.get(topicContext);
 
   try {
-    const response = await axios.post<Post>(
-      `${API_BASE_URL}/topics/${topic.name}/posts/new`,
+    const post = await fetchResource<Post>(
+      "post",
+      `/topics/${topic.name}/posts/new`,
       {
         title: postTitle,
         body: postBody,
       },
-      {
-        headers: {
-          Authorization: `Bearer ${store.getState().user!.accessToken}`,
-        },
-        redact: ["authorization"],
-      },
-    );
-    return redirect(`/topics/${topic.name}/posts/${response.data.ID}`)
+    ) as Post;
+    return redirect(`/topics/${topic.name}/posts/${post.ID}`)
   } catch (error) {
     if (axios.isAxiosError<{ status: string; error: string }>(error)) {
       return { error: error.response?.data.error };
@@ -68,7 +64,7 @@ export default function NewPost({
   params,
   loaderData: topic,
 }: Route.ComponentProps) {
-  const { rteRef, editor } = useEditor();
+  const { rteRef, editor } = useEditor("Add your post body here...");
 
   let fetcher = useFetcher();
 

@@ -8,10 +8,17 @@ import ThumbDownIcon from "@mui/icons-material/ThumbDown";
 import IconButton from "@mui/material/IconButton";
 import { fetchResource } from "~/lib/utils";
 import type { Route } from "../+types/view";
-import { Box, Button, ButtonGroup, Card, Typography } from "@mui/material";
+import {
+  Box,
+  Button,
+  ButtonGroup,
+  Card,
+  TextField,
+  Typography,
+} from "@mui/material";
 import CardContent from "@mui/material/CardContent";
 import CardActions from "@mui/material/CardActions";
-import { ViewTransition } from "react";
+import React, { ViewTransition } from "react";
 import { Form, Link, NavLink, Outlet, useFetcher } from "react-router";
 import axios from "axios";
 import { API_BASE_URL } from "~/lib/constants";
@@ -23,6 +30,7 @@ import { RichTextReadOnly } from "mui-tiptap";
 import useExtensions from "~/components/wysiwyg/useExtensions";
 import ReactTimeAgo from "react-time-ago";
 import { ThumbDown, ThumbUp } from "@mui/icons-material";
+import useEditor from "~/components/wysiwyg/editor";
 
 export function PostCard({
   post,
@@ -61,6 +69,9 @@ export function PostCard({
       </Typography>
     </>
   );
+
+  // continue with this postIsDeleted, similar to <CommentCard />
+  const postIsDeleted = post.userID === null;
 
   return (
     <Card variant="outlined">
@@ -153,6 +164,8 @@ export function PostCard({
   );
 }
 
+const NESTED_COMMENT_MARGIN_LEFT_UNIT_WIDTH = 3;
+
 export function CommentCard({
   topic,
   post,
@@ -177,32 +190,95 @@ export function CommentCard({
     </Box>
   );
 
+  const commentIsDeleted = comment.userID === null;
+
   const commentMetadata = (
     <>
       <Typography sx={{ color: "text.secondary", fontSize: 14 }}>
-        <Link to={`/users/${comment.user.name}`}>{comment.user.name}</Link>
+        {commentIsDeleted ? (
+          // comment was deleted
+          "[deleted]"
+        ) : (
+          <Link to={`/users/${comment.user.name}`}>{comment.user.name}</Link>
+        )}
         {bull}
         <ReactTimeAgo date={comment.CreatedAt} locale="en" />
       </Typography>
     </>
   );
 
+  const [replying, setReplying] = React.useState(false);
+  const [editing, setEditing] = React.useState(false);
+
+  const marginLeft =
+    comment.path == ""
+      ? 0
+      : NESTED_COMMENT_MARGIN_LEFT_UNIT_WIDTH * comment.path.split(".").length;
+
+  const { rteRef, editor } = useEditor("", comment.body);
+
+  function onSaveEdits() {
+    const commentBodyHTML = rteRef.current?.editor?.getHTML()!;
+    if (commentBodyHTML == "<p></p>" || commentBodyHTML == "") {
+      // comment body is empty, do nothing
+      return;
+    }
+    fetcher.submit(
+      {
+        newCommentBody: commentBodyHTML,
+      },
+      {
+        action: `/topics/${post.topicName}/posts/${post.ID}/comments/${comment.ID}/edit`,
+        method: "post",
+      },
+    );
+  }
+
+  React.useEffect(() => {
+    if (fetcher.data?.success) {
+      // no error, edit comment successful
+      setEditing(false);
+    }
+  }, [fetcher.data]);
+
   return (
     <>
       <Card
         variant="outlined"
         sx={{
-          paddingLeft:
-            comment.path == "" ? 0 : (5 * comment.path.split(".").length),
+          marginLeft,
         }}
       >
         <CardContent>
           {commentMetadata}
-          <RichTextReadOnly content={comment.body} extensions={extensions} />
+          {editing ? (
+            <>
+              {editor}
+              <Button
+                onClick={() => {
+                  setEditing(false);
+                }}
+              >
+                Cancel
+              </Button>
+              <Button variant="contained" onClick={onSaveEdits}>
+                Save Edits
+              </Button>
+              {fetcher.data?.error && (
+                <p style={{ color: "red" }}>{fetcher.data.error}</p>
+              )}
+            </>
+          ) : (
+            <RichTextReadOnly
+              content={commentIsDeleted ? "<p>[deleted]</p>" : comment.body}
+              extensions={extensions}
+            />
+          )}
         </CardContent>
         <CardActions>
           <IconButton
             aria-label="upvote"
+            disabled={commentIsDeleted}
             onClick={() => {
               fetcher.submit(
                 {},
@@ -223,6 +299,7 @@ export function CommentCard({
           {comment.upvotes}
           <IconButton
             aria-label="downvote"
+            disabled={commentIsDeleted}
             onClick={() => {
               fetcher.submit(
                 {},
@@ -241,36 +318,129 @@ export function CommentCard({
             )}
           </IconButton>
 
-          {comment.user.name == currentUser?.username && (
+          {!commentIsDeleted && comment.user.name == currentUser?.username && (
             // only owner of comment can edit comment, NOT EVEN moderator
-            <Button component={NavLink} to={`${basePath}/edit`} size="small">
-              Edit
-            </Button>
-          )}
-          {(comment.user.name == currentUser?.username ||
-            userCanModerate("Posts & Comments")) && (
-            // owner of comment can delete comment, AND also moderator with "Posts & Comments" permission
             <Button
               size="small"
               onClick={() => {
-                fetcher.submit(
-                  {},
-                  {
-                    action: `${basePath}/delete`,
-                    method: "post",
-                  },
-                );
+                setEditing(true);
               }}
             >
-              Delete
+              Edit
             </Button>
           )}
+          {!commentIsDeleted &&
+            (comment.user.name == currentUser?.username ||
+              userCanModerate("Posts & Comments")) && (
+              // owner of comment can delete comment, AND also moderator with "Posts & Comments" permission
+              <Button
+                size="small"
+                onClick={() => {
+                  fetcher.submit(
+                    {},
+                    {
+                      action: `${basePath}/delete`,
+                      method: "post",
+                    },
+                  );
+                }}
+              >
+                Delete
+              </Button>
+            )}
+          <Button
+            size="small"
+            disabled={commentIsDeleted}
+            onClick={() => {
+              setReplying(true);
+            }}
+          >
+            Reply
+          </Button>
         </CardActions>
       </Card>
+      {replying && (
+        <NewComment
+          setReplying={setReplying}
+          post={post}
+          parentComment={comment}
+        />
+      )}
       {comment.replies.map((r) => (
         // recursively displays replies
         <CommentCard topic={topic} post={post} comment={r} />
       ))}
     </>
+  );
+}
+
+export function NewComment({
+  setReplying,
+  post,
+  parentComment,
+}: {
+  setReplying: React.Dispatch<React.SetStateAction<boolean>>;
+  post: Post;
+  parentComment?: Comment;
+}) {
+  const replyingToThePostItself = parentComment === undefined
+  const { rteRef, editor } = useEditor(
+      replyingToThePostItself ? "Join the conversation"
+      : `Reply to ${parentComment.user.name}`,
+  );
+
+  let fetcher = useFetcher();
+
+  function onComment() {
+    const commentBodyHTML = rteRef.current?.editor?.getHTML()!;
+    if (commentBodyHTML == "<p></p>" || commentBodyHTML == "") {
+      // comment body is empty, do nothing
+      return;
+    }
+    fetcher.submit(
+      {
+        commentBody: commentBodyHTML,
+        commentPath: path,
+      },
+      {
+        action: `/topics/${post.topicName}/posts/${post.ID}/comments/new`,
+        method: "post",
+      },
+    );
+  }
+  const path =
+      replyingToThePostItself? ""
+      : parentComment.path == ""
+        ? `${parentComment.ID}`
+        : `${parentComment.path}.${parentComment.ID}`;
+  const marginLeft =
+    path == ""
+      ? 0
+      : NESTED_COMMENT_MARGIN_LEFT_UNIT_WIDTH * path.split(".").length;
+
+  React.useEffect(() => {
+    if (fetcher.data?.success) {
+      // no error, add comment successful, close this component
+      setReplying(false);
+    }
+  }, [fetcher.data]);
+
+  return (
+    <Box component="main" sx={{ maxWidth: 1207, marginLeft }}>
+      {editor}
+      <Button
+        onClick={() => {
+          setReplying(false);
+        }}
+      >
+        Cancel
+      </Button>
+      <Button variant="contained" onClick={onComment}>
+        Comment
+      </Button>
+      {fetcher.data?.error && (
+        <p style={{ color: "red" }}>{fetcher.data.error}</p>
+      )}
+    </Box>
   );
 }

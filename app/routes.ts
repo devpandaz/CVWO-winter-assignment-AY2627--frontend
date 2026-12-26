@@ -21,6 +21,13 @@ export default [
                                 route("downvote", "routes/protected_routes/topics/topic/posts/post/downvote.tsx"),
                                 route("remove-upvote", "routes/protected_routes/topics/topic/posts/post/remove-upvote.tsx"),
                                 route("remove-downvote", "routes/protected_routes/topics/topic/posts/post/remove-downvote.tsx"),
+                                ...prefix("comments", [
+                                    route("new", "routes/protected_routes/topics/topic/posts/post/comments/new.tsx"),
+                                    ...prefix(":commentID", [
+                                        route("edit", "routes/protected_routes/topics/topic/posts/post/comments/comment/edit.tsx"),
+                                        route("delete", "routes/protected_routes/topics/topic/posts/post/comments/comment/delete.tsx"),
+                                    ])
+                                ])
                             ])
                         ]),
                         route("edit", "routes/protected_routes/topics/topic/edit.tsx"),

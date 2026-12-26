@@ -19,6 +19,7 @@ import { useAppDispatch } from "~/hooks";
 import { useNavigate } from "react-router";
 import { store } from "~/store";
 import type { Topic } from "~/lib/types";
+import { fetchResource } from "~/lib/utils";
 
 export async function clientAction({ request }: Route.ClientActionArgs) {
   let formData = await request.formData();
@@ -27,22 +28,17 @@ export async function clientAction({ request }: Route.ClientActionArgs) {
   let description = formData.get("description");
 
   try {
-    const response: AxiosResponse<Topic> = await axios.post(
-      `${API_BASE_URL}/topics/new`,
+    const topic = await fetchResource<Topic>(
+      "post",
+      `/topics/new`,
       {
         name,
         displayName,
         description,
       },
-      {
-        headers: {
-          Authorization: `Bearer ${store.getState().user!.accessToken}`,
-        },
-        redact: ["authorization"],
-      },
-    );
+    ) as Topic;
 
-    return redirect(`/topics/${response.data.name}`);
+    return redirect(`/topics/${topic.name}`);
   } catch (error) {
     if (axios.isAxiosError<{ status: string; error: string }>(error)) {
       return { error: error.response?.data.error };
