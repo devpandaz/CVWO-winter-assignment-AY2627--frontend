@@ -13,7 +13,7 @@ import Typography from "@mui/material/Typography";
 import React, { useCallback, useMemo, useState } from "react";
 import Editor from "../../../../../components/wysiwyg/editor";
 import type { Route } from "./+types/new";
-import useEditor from "../../../../../components/wysiwyg/editor";
+import WysiwygEditor from "../../../../../components/wysiwyg/editor";
 import { API_BASE_URL } from "~/lib/constants";
 import axios, { type AxiosResponse } from "axios";
 import { topicContext } from "../context";
@@ -22,6 +22,7 @@ import { store } from "~/store";
 import { Form, redirect, useFetcher } from "react-router";
 import { TextField } from "@mui/material";
 import { fetchResource } from "~/lib/utils";
+import type { RichTextEditorRef } from "mui-tiptap";
 
 export async function clientAction({
   params,
@@ -64,7 +65,7 @@ export default function NewPost({
   params,
   loaderData: topic,
 }: Route.ComponentProps) {
-  const { rteRef, editor } = useEditor("Add your post body here...");
+      const rteRef = React.useRef<RichTextEditorRef>(null);
 
   let fetcher = useFetcher();
 
@@ -88,7 +89,7 @@ export default function NewPost({
         value={postTitle}
         onChange={(e) => setPostTitle(e.target.value)}
       />
-      {editor}
+        <WysiwygEditor rteRef={rteRef} placeholder="Add your post body here..." />
       <Button variant="contained" onClick={onPost} disabled={postTitle == ""}>
         Post
       </Button>

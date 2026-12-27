@@ -10,6 +10,10 @@ export default [
                     index("routes/protected_routes/topics/list.tsx"),
                     route("new", "routes/protected_routes/topics/new.tsx"),
                     route(":topicName", "routes/protected_routes/topics/topic/view.tsx", [
+                        route("config", "routes/protected_routes/topics/topic/config.tsx", [
+                            route("edit", "routes/protected_routes/topics/topic/config/edit.tsx"),
+                            route("delete", "routes/protected_routes/topics/topic/config/delete.tsx")
+                        ]),
                         ...prefix("posts", [
                             index("routes/protected_routes/topics/topic/posts/list.tsx"),
                             route("new", "routes/protected_routes/topics/topic/posts/new.tsx"),
@@ -34,7 +38,6 @@ export default [
                                 ])
                             ])
                         ]),
-                        route("edit", "routes/protected_routes/topics/topic/edit.tsx"),
                         route("followers", "routes/protected_routes/topics/topic/followers.tsx"),
                         ...prefix("moderators", [
                             index("routes/protected_routes/topics/topic/moderators/list.tsx"),

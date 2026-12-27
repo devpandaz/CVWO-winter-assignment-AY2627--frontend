@@ -22,7 +22,7 @@ import type { Post, Topic } from "~/lib/types";
 import { topicContext } from "../../context";
 import { fetchResource } from "~/lib/utils";
 import { Box } from "@mui/material";
-import useEditor from "../../../../../../components/wysiwyg/editor";
+import WysiwygEditor from "../../../../../../components/wysiwyg/editor";
 
 export async function clientAction({
   request,

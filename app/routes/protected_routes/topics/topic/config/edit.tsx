@@ -19,8 +19,19 @@ import { useAppDispatch } from "~/hooks";
 import { useNavigate } from "react-router";
 import { store } from "~/store";
 import type { Topic } from "~/lib/types";
-import { topicContext } from "./context";
+import { topicContext } from "../context";
 import { fetchResource } from "~/lib/utils";
+import { Stack } from "@mui/material";
+import Accordion from "@mui/material/Accordion";
+import AccordionSummary from "@mui/material/AccordionSummary";
+import AccordionDetails from "@mui/material/AccordionDetails";
+import Typography from "@mui/material/Typography";
+import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
+import Dialog from "@mui/material/Dialog";
+import DialogActions from "@mui/material/DialogActions";
+import DialogContent from "@mui/material/DialogContent";
+import DialogContentText from "@mui/material/DialogContentText";
+import DialogTitle from "@mui/material/DialogTitle";
 
 export async function clientAction({
   params,
@@ -35,15 +46,11 @@ export async function clientAction({
   const topicToEdit = context.get(topicContext);
 
   try {
-    await fetchResource(
-      "post",
-      `/topics/${topicToEdit.name}/edit`,
-      {
-        name: topicToEdit.name,
-        displayName,
-        description,
-      },
-    );
+    await fetchResource("post", `/topics/${topicToEdit.name}/edit`, {
+      name: topicToEdit.name,
+      displayName,
+      description,
+    });
     return { success: true };
   } catch (error) {
     if (axios.isAxiosError<{ status: string; error: string }>(error)) {
@@ -52,51 +59,4 @@ export async function clientAction({
       throw error;
     }
   }
-}
-
-export async function clientLoader({
-  params,
-  context,
-}: Route.ClientLoaderArgs) {
-  return context.get(topicContext);
-}
-
-export default function EditTopic({
-  loaderData: topic,
-  actionData,
-}: Route.ComponentProps) {
-  return (
-    <>
-      <h1>Edit Topic</h1>
-      <Form method="post">
-        <TextField
-          id="outlined-basic"
-          label="Display Name"
-          variant="outlined"
-          name="displayName"
-          defaultValue={topic.displayName}
-        />
-        <TextField
-          id="outlined-basic"
-          label="Description"
-          variant="outlined"
-          name="description"
-          multiline
-          rows={4}
-          defaultValue={topic.description}
-        />
-        <Button variant="contained" type="submit">
-          Submit
-        </Button>
-        {actionData &&
-          (actionData.success ? (
-            <p style={{ color: "green" }}>
-              Topic look and feel updated successfully.
-            </p>
-          ) : (
-            <p style={{ color: "red" }}>{actionData.error}</p>
-          ))}
-      </Form>
-    </>
-  );
 }

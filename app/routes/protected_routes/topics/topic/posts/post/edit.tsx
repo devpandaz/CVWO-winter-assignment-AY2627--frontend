@@ -22,7 +22,8 @@ import type { Post, Topic } from "~/lib/types";
 import { topicContext } from "../../context";
 import { fetchResource } from "~/lib/utils";
 import { Box } from "@mui/material";
-import useEditor from "../../../../../../components/wysiwyg/editor";
+import WysiwygEditor from "../../../../../../components/wysiwyg/editor";
+import type { RichTextEditorRef } from "mui-tiptap";
 
 export async function clientAction({
   params,
@@ -36,15 +37,15 @@ export async function clientAction({
   const topic = context.get(topicContext);
 
   try {
-    const post = await fetchResource<Post>(
+    await fetchResource(
       "post",
       `/topics/${topic.name}/posts/${params.postID}/edit`,
       {
         title: newPostTitle,
         body: newPostBody,
       },
-    ) as Post;
-    return redirect(`/topics/${topic.name}/posts/${post.ID}`)
+    )
+    return redirect(`/topics/${topic.name}/posts/${params.postID}`);
   } catch (error) {
     if (axios.isAxiosError<{ status: string; error: string }>(error)) {
       return { error: error.response?.data.error };
@@ -74,7 +75,7 @@ export default function EditPost({
   let fetcher = useFetcher();
 
   const [newPostTitle, setNewPostTitle] = React.useState(post.title);
-  const { rteRef, editor } = useEditor(post.body);
+  const rteRef = React.useRef<RichTextEditorRef>(null);
 
   function onEditPost() {
     fetcher.submit(
@@ -97,7 +98,11 @@ export default function EditPost({
         value={newPostTitle}
         onChange={(e) => setNewPostTitle(e.target.value)}
       />
-      {editor}
+      <WysiwygEditor
+        rteRef={rteRef}
+        placeholder="Edit your post body"
+        initialContent={post.body}
+      />
       <Button
         variant="contained"
         onClick={onEditPost}

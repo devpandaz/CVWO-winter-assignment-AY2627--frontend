@@ -35,6 +35,7 @@ export default function Posts({ loaderData, params }: Route.ComponentProps) {
   console.log(posts);
   return (
     <>
+    {posts.length == 0 && <p>No posts yet. </p>}
       {posts.map((post) => (
         <Box key={post.ID} sx={{ minWidth: 275 }}>
           <PostCard post={post} topic={topic} detailed={false} />

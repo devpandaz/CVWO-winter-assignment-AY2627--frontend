@@ -8,7 +8,7 @@ import { Form, Link, NavLink, Outlet, useFetcher } from "react-router";
 import axios from "axios";
 import { API_BASE_URL } from "~/lib/constants";
 
-export function useUserCanModerate(
+export function checkUserCanModerate(
   userPermissions: Permission[] | null,
 ): (what: Permission["name"]) => boolean {
   return (what: Permission["name"]) => {

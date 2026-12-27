@@ -41,7 +41,7 @@ import FolderIcon from "@mui/icons-material/Folder";
 import DeleteIcon from "@mui/icons-material/Delete";
 import EditIcon from "@mui/icons-material/Edit";
 import { store } from "~/store";
-import { useUserCanModerate } from "./hooks";
+import { checkUserCanModerate } from "./utils";
 import Dialog from "@mui/material/Dialog";
 import DialogActions from "@mui/material/DialogActions";
 import DialogContent from "@mui/material/DialogContent";
@@ -57,6 +57,10 @@ export async function clientLoader({
   params,
   context,
 }: Route.ClientLoaderArgs) {
+  const topic = context.get(topicContext);
+  if (!checkUserCanModerate(topic.moderationsByCurrentUser)("Config")) {
+    return redirect("/topics");
+  }
   try {
     const moderators = (await fetchResource<ModeratorType[]>(
       "get",
@@ -113,7 +117,7 @@ export default function Moderators({
 
   let fetcher = useFetcher();
 
-  const userCanModerate = useUserCanModerate(topic.moderationsByCurrentUser);
+  const userCanModerate = checkUserCanModerate(topic.moderationsByCurrentUser);
 
   const [open, setOpen] = React.useState(false);
 

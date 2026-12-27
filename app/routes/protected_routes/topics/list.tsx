@@ -32,7 +32,7 @@ export default function Topics({ loaderData: topics }: Route.ComponentProps) {
               <Typography
                 variant="h5"
                 component={Link}
-                to={`/topics/${topic.name}`}
+                to={`/topics/${topic.name}/posts`}
               >
                 {topic.name}
               </Typography>

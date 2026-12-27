@@ -37,7 +37,7 @@ import FormControl from "@mui/material/FormControl";
 import FormHelperText from "@mui/material/FormHelperText";
 import { ModeratorPermissionsCheckboxes } from "./components";
 import type { clientAction } from "./edit";
-import { useUserCanModerate } from "./hooks";
+import { checkUserCanModerate } from "./utils";
 
 export default function Moderator({
   moderator,
@@ -70,7 +70,7 @@ export default function Moderator({
     }
   }, [open, fetcher.data]);
 
-  const userCanModerate = useUserCanModerate(moderator.permissions);
+  const userCanModerate = checkUserCanModerate(moderator.permissions);
 
   return (
     <React.Fragment key={moderator.user.ID}>

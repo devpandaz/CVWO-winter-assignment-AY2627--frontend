@@ -8,7 +8,7 @@ import { ViewTransition } from "react";
 import { Form, Link, NavLink, Outlet, useFetcher } from "react-router";
 import axios from "axios";
 import { API_BASE_URL } from "~/lib/constants";
-import { useUserCanModerate } from "./moderators/hooks";
+import { checkUserCanModerate } from "./moderators/utils";
 import { topicContext } from "./context";
 
 // Client-side middleware
@@ -57,16 +57,16 @@ export default function Topic({
 
   const basePath = `/topics/${params.topicName}`;
 
-  const userCanModerate = useUserCanModerate(topic.moderationsByCurrentUser);
+  const userCanModerate = checkUserCanModerate(topic.moderationsByCurrentUser);
 
   return (
     <>
       <Card variant="outlined">
         <CardContent>
-          <Typography variant="h6" component="div">
+          <Typography variant="h6">
             {topic.displayName}
           </Typography>
-          <Typography sx={{ color: 'text.secondary', fontSize: 14 }}>
+          <Typography sx={{ color: 'text.secondary' }}>
             {topic.description}
           </Typography>
           {topic.moderationsByCurrentUser === null && (
@@ -79,7 +79,7 @@ export default function Topic({
           )}
         </CardContent>
         <CardActions>
-          <ButtonGroup variant="outlined" aria-label="Basic button group">
+          <ButtonGroup variant="outlined" aria-label="topic navigations">
             <Button component={NavLink} to={`${basePath}/posts`} size="small">
               Posts
             </Button>
@@ -103,8 +103,8 @@ export default function Topic({
               </Button>
             )}
             {userCanModerate("Config") && (
-              <Button component={NavLink} to={`${basePath}/edit`} size="small">
-                Edit Look and Feel
+              <Button component={NavLink} to={`${basePath}/config`} size="small">
+                Configure Topic
               </Button>
             )}
           </ButtonGroup>

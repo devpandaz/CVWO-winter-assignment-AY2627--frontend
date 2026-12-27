@@ -16,7 +16,7 @@ import { ViewTransition } from "react";
 import { Form, Link, NavLink, Outlet, useFetcher } from "react-router";
 import axios from "axios";
 import { API_BASE_URL } from "~/lib/constants";
-import { useUserCanModerate } from "../../moderators/hooks";
+import { checkUserCanModerate } from "../../moderators/utils";
 import { topicContext } from "../../context";
 // Adds support for English language.
 import "react-time-ago/locale/en";

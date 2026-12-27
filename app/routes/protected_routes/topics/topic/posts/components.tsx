@@ -23,15 +23,15 @@ import React, { ViewTransition } from "react";
 import { Form, Link, NavLink, Outlet, useFetcher } from "react-router";
 import axios from "axios";
 import { API_BASE_URL } from "~/lib/constants";
-import { useUserCanModerate } from "../moderators/hooks";
+import { checkUserCanModerate } from "../moderators/utils";
 import { topicContext } from "../context";
 // Adds support for English language.
 import "react-time-ago/locale/en";
-import { RichTextReadOnly } from "mui-tiptap";
+import { RichTextReadOnly, type RichTextEditorRef } from "mui-tiptap";
 import useExtensions from "~/components/wysiwyg/useExtensions";
 import ReactTimeAgo from "react-time-ago";
 import { ThumbDown, ThumbUp } from "@mui/icons-material";
-import useEditor from "~/components/wysiwyg/editor";
+import WysiwygEditor from "~/components/wysiwyg/editor";
 import type { SnackbarCloseReason } from "@mui/material/Snackbar";
 import Snackbar from "@mui/material/Snackbar";
 import CloseIcon from "@mui/icons-material/Close";
@@ -47,7 +47,7 @@ export function PostCard({
 }) {
   const currentUser = useAppSelector((state) => state.user);
   const extensions = useExtensions();
-  const userCanModerate = useUserCanModerate(topic.moderationsByCurrentUser);
+  const userCanModerate = checkUserCanModerate(topic.moderationsByCurrentUser);
   const basePath = `/topics/${topic.name}/posts/${post.ID}`;
 
   let fetcher = useFetcher();
@@ -219,7 +219,7 @@ export function CommentCard({
 }) {
   const currentUser = useAppSelector((state) => state.user);
   const extensions = useExtensions();
-  const userCanModerate = useUserCanModerate(topic.moderationsByCurrentUser);
+  const userCanModerate = checkUserCanModerate(topic.moderationsByCurrentUser);
   const basePath = `/topics/${topic.name}/posts/${post.ID}/comments/${comment.ID}`;
 
   let fetcher = useFetcher();
@@ -267,7 +267,7 @@ export function CommentCard({
       ? 0
       : NESTED_COMMENT_MARGIN_LEFT_UNIT_WIDTH * comment.path.split(".").length;
 
-  const { rteRef, editor } = useEditor("", comment.body);
+  const rteRef = React.useRef<RichTextEditorRef>(null);
 
   function onSaveEdits() {
     const commentBodyHTML = rteRef.current?.editor?.getHTML()!;
@@ -293,6 +293,20 @@ export function CommentCard({
     }
   }, [fetcher.data]);
 
+  const [copiedCommentURLSnackbarOpen, setCopiedCommentURLSnackbarOpen] =
+    React.useState(false);
+
+  const handleCloseCopiedCommentURLSnackbar = (
+    event: React.SyntheticEvent | Event,
+    reason?: SnackbarCloseReason,
+  ) => {
+    if (reason === "clickaway") {
+      return;
+    }
+
+    setCopiedCommentURLSnackbarOpen(false);
+  };
+
   return (
     <>
       <Card
@@ -305,7 +319,11 @@ export function CommentCard({
           {commentMetadata}
           {editing ? (
             <>
-              {editor}
+              <WysiwygEditor
+                rteRef={rteRef}
+                placeholder=""
+                initialContent={comment.body}
+              />
               <Button
                 onClick={() => {
                   setEditing(false);
@@ -412,6 +430,22 @@ export function CommentCard({
           >
             Reply
           </Button>
+
+        <Button
+          size="small"
+          onClick={async () => {
+            await navigator.clipboard.writeText(`${window.location.origin}/topics/${topic.name}/posts/5/comments/${comment.ID}`);
+            setCopiedCommentURLSnackbarOpen(true);
+          }}
+        >
+          Share
+        </Button>
+        <Snackbar
+          open={copiedCommentURLSnackbarOpen}
+          autoHideDuration={5000}
+          onClose={handleCloseCopiedCommentURLSnackbar}
+          message="Copied Comment URL to clipboard."
+        />
         </CardActions>
       </Card>
       {replying && (
@@ -439,11 +473,7 @@ export function NewComment({
   parentComment?: Comment;
 }) {
   const replyingToThePostItself = parentComment === undefined;
-  const { rteRef, editor } = useEditor(
-    replyingToThePostItself
-      ? "Join the conversation"
-      : `Reply to ${parentComment.user.name}`,
-  );
+  const rteRef = React.useRef<RichTextEditorRef>(null);
 
   let fetcher = useFetcher();
 
@@ -483,7 +513,14 @@ export function NewComment({
 
   return (
     <Box component="main" sx={{ maxWidth: 1207, marginLeft }}>
-      {editor}
+      <WysiwygEditor
+        rteRef={rteRef}
+        placeholder={
+          replyingToThePostItself
+            ? "Join the conversation"
+            : `Reply to ${parentComment.user.name}`
+        }
+      />
       <Button
         onClick={() => {
           setReplying(false);
