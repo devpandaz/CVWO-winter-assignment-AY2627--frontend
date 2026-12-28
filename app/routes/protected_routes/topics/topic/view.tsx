@@ -67,21 +67,21 @@ export default function Topic({
           <Typography sx={{ color: 'text.secondary' }}>
             {topic.description}
           </Typography>
-          {topic.moderationsByCurrentUser === null && (
+          {/* {topic.moderationsByCurrentUser === null && (
             // only non-moderators (normal users) can follow topic
             <Form method="post">
               <Button type="submit" size="small">
                 {topic.followedByCurrentUser ? "Following" : "Follow"}
               </Button>
             </Form>
-          )}
+          )} */}
         </CardContent>
         <CardActions>
           <ButtonGroup variant="outlined" aria-label="topic navigations">
             <Button component={NavLink} to={`${basePath}/posts`} size="small">
               Posts
             </Button>
-            {userCanModerate("Followers") && (
+            {/* {userCanModerate("Followers") && (
               <Button
                 component={NavLink}
                 to={`${basePath}/followers`}
@@ -89,7 +89,7 @@ export default function Topic({
               >
                 Followers
               </Button>
-            )}
+            )} */}
             {userCanModerate("Everything") && (
               // only "Everything" permission can manage moderators and their permissions
               <Button

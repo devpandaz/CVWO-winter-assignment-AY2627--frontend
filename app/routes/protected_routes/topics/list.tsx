@@ -36,9 +36,9 @@ export default function Topics({ loaderData: topics }: Route.ComponentProps) {
               <Typography sx={{ color: "text.secondary" }}>
                 {topic.description}
               </Typography>
-              {topic.moderationsByCurrentUser === null &&
+              {/* {topic.moderationsByCurrentUser === null &&
               // only non-moderators (normal users) can follow topic
-                (topic.followedByCurrentUser ? "Following" : "Not following")}
+                (topic.followedByCurrentUser ? "Following" : "Not following")} */}
             </CardContent>
           </Card>
         </Box>

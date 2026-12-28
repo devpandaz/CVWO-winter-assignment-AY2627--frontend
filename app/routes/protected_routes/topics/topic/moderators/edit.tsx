@@ -16,7 +16,7 @@ export async function clientAction({
 
     const checkboxStates: PermissionsCheckboxState = {
       Everything: false,
-      Followers: false,
+      // Followers: false,
       Config: false,
       "Posts & Comments": false,
     };

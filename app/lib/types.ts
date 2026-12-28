@@ -13,10 +13,10 @@ export interface Topic {
     deletedAt: null;
     moderators: null;
     posts: null;
-    followers: null;
+    // followers: null;
     bannedUsers: null;
 
-    followedByCurrentUser: boolean;
+    // followedByCurrentUser: boolean;
 
     moderationsByCurrentUser: Permission[] | null
 }
@@ -65,7 +65,7 @@ export interface TopicModerator {
     permissions: Permission[]
 }
 export interface Permission {
-    id: number,
-    name: "Everything" | "Followers" | "Config" | "Posts & Comments";
+    // name: "Everything" | "Followers" | "Config" | "Posts & Comments";
+    name: "Everything" | "Config" | "Posts & Comments";
     description: string;
 }

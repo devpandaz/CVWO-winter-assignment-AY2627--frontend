@@ -38,7 +38,7 @@ export default [
                                 ])
                             ])
                         ]),
-                        route("followers", "routes/protected_routes/topics/topic/followers.tsx"),
+                        // route("followers", "routes/protected_routes/topics/topic/followers.tsx"),
                         ...prefix("moderators", [
                             index("routes/protected_routes/topics/topic/moderators/list.tsx"),
                             route("delete", "routes/protected_routes/topics/topic/moderators/delete.tsx"),

@@ -28,7 +28,7 @@ export function ModeratorPermissionsCheckboxes({initialCheckedPermissions: check
   function getInitialState() {
     const initialState: PermissionsCheckboxState = {
       Everything: false,
-      Followers: false,
+      // Followers: false,
       Config: false,
       "Posts & Comments": false,
     };
