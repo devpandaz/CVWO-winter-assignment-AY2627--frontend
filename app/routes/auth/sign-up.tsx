@@ -11,7 +11,7 @@ import TextField from "@mui/material/TextField";
 import Visibility from "@mui/icons-material/Visibility";
 import VisibilityOff from "@mui/icons-material/VisibilityOff";
 
-import axios, { type AxiosResponse } from "axios";
+import axios from "axios";
 import { API_BASE_URL } from "~/lib/constants";
 
 export async function clientAction({ request }: Route.ClientActionArgs) {

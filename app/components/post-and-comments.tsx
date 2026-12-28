@@ -1,41 +1,30 @@
-import type { Comment, Permission, Post, Topic } from "~/lib/types";
-import { useAppSelector, useAppDispatch } from "~/hooks";
+import type { Comment, Post, Topic } from "~/lib/types";
+import { useAppSelector, } from "~/hooks";
 import ThumbUpOffAltIcon from "@mui/icons-material/ThumbUpOffAlt";
 import ThumbDownOffAltIcon from "@mui/icons-material/ThumbDownOffAlt";
 import CardActionArea from "@mui/material/CardActionArea";
 import ThumbUpIcon from "@mui/icons-material/ThumbUp";
 import ThumbDownIcon from "@mui/icons-material/ThumbDown";
 import IconButton from "@mui/material/IconButton";
-import { fetchResource } from "~/lib/utils";
-import type { Route } from "../routes/protected_routes/topics/topic/+types/view";
 import {
   Box,
   Button,
-  ButtonGroup,
   Card,
-  Stack,
-  TextField,
   Typography,
 } from "@mui/material";
 import CardContent from "@mui/material/CardContent";
 import CardActions from "@mui/material/CardActions";
-import React, { useEffect, useRef, ViewTransition } from "react";
-import { Form, Link, NavLink, Outlet, useFetcher, useLocation } from "react-router";
-import axios from "axios";
-import { API_BASE_URL } from "~/lib/constants";
+import React, { useEffect, useRef, } from "react";
+import { Link, NavLink, useFetcher, useLocation } from "react-router";
 import { checkUserCanModerate } from "../routes/protected_routes/topics/topic/moderators/utils";
-import { topicContext } from "../routes/protected_routes/topics/topic/context";
 // Adds support for English language.
 import "react-time-ago/locale/en";
 import { RichTextReadOnly, type RichTextEditorRef } from "mui-tiptap";
 import useExtensions from "~/components/wysiwyg/useExtensions";
 import ReactTimeAgo from "react-time-ago";
-import { ThumbDown, ThumbUp } from "@mui/icons-material";
 import WysiwygEditor from "~/components/wysiwyg/editor";
 import type { SnackbarCloseReason } from "@mui/material/Snackbar";
 import Snackbar from "@mui/material/Snackbar";
-import CloseIcon from "@mui/icons-material/Close";
-import type { ReactReduxContextValue } from "react-redux";
 
 export function PostCard({
   post,

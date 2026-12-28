@@ -13,10 +13,8 @@ import VisibilityOff from "@mui/icons-material/VisibilityOff";
 
 import axios, { type AxiosResponse } from "axios";
 import { API_BASE_URL } from "~/lib/constants";
-import { signIn, updateAccessToken } from "~/features/user/userSlice";
+import { signIn, } from "~/features/user/userSlice";
 
-import { useAppDispatch } from "~/hooks";
-import { useNavigate } from "react-router";
 import { store } from "~/store";
 
 export async function clientAction({ request }: Route.ClientActionArgs) {

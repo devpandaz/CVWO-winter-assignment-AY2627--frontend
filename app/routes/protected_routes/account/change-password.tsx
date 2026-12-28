@@ -5,17 +5,12 @@ import {
   InputAdornment,
   InputLabel,
   OutlinedInput,
-  TextField,
 } from "@mui/material";
-import { store } from "~/store";
-import { Form, Link } from "react-router";
+import { Form, } from "react-router";
 import * as React from "react";
 import { Visibility, VisibilityOff } from "@mui/icons-material";
 import type { Route } from "./+types/change-password";
-import type { AxiosResponse } from "axios";
 import axios from "axios";
-import { API_BASE_URL } from "~/lib/constants";
-import { signIn } from "~/features/user/userSlice";
 import { fetchResource } from "~/lib/utils";
 
 export async function clientAction({ request }: Route.ClientActionArgs) {

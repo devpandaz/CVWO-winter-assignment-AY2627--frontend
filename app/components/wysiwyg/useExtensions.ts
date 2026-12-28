@@ -36,7 +36,6 @@ import {
   FontSize,
   HeadingWithAnchor,
   LinkBubbleMenuHandler,
-  ResizableImage,
   TableImproved,
 } from "mui-tiptap";
 

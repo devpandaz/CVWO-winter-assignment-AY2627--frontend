@@ -3,7 +3,7 @@ import type { Route } from "./+types/layout";
 import { store } from "~/store";
 import axios, { type AxiosResponse } from "axios";
 import { API_BASE_URL } from "~/lib/constants";
-import { signIn, updateAccessToken } from "~/features/user/userSlice";
+import { signIn, } from "~/features/user/userSlice";
 
 // Client-side auth middleware
 const authMiddleware: Route.ClientMiddlewareFunction = async ({

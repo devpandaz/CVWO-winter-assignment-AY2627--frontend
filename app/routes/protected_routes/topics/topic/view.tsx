@@ -1,13 +1,11 @@
-import type { Permission, Topic } from "~/lib/types";
+import type { Topic } from "~/lib/types";
 import { fetchResource } from "~/lib/utils";
 import type { Route } from "./+types/view";
-import { Box, Button, ButtonGroup, Card, Typography } from "@mui/material";
+import { Button, ButtonGroup, Card, Typography } from "@mui/material";
 import CardContent from "@mui/material/CardContent";
 import CardActions from "@mui/material/CardActions";
-import { ViewTransition } from "react";
-import { Form, Link, NavLink, Outlet, useFetcher } from "react-router";
+import { Form, NavLink, Outlet, } from "react-router";
 import axios from "axios";
-import { API_BASE_URL } from "~/lib/constants";
 import { checkUserCanModerate } from "./moderators/utils";
 import { topicContext } from "./context";
 

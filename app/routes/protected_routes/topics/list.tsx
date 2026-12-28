@@ -1,12 +1,9 @@
-import { API_BASE_URL } from "~/lib/constants";
+
 import type { Route } from "./+types/list";
-import axios, { type AxiosResponse } from "axios";
-import { Form, Link, redirect, useFetcher } from "react-router";
-import { fetchResource, refreshAccessToken } from "~/lib/utils";
-import { signOut, updateAccessToken } from "~/features/user/userSlice";
+import { Link, } from "react-router";
+import { fetchResource, } from "~/lib/utils";
 import { Box, Card, Typography } from "@mui/material";
 import CardContent from "@mui/material/CardContent";
-import CardActions from "@mui/material/CardActions";
 import type { Topic } from "~/lib/types";
 import Fab from "@mui/material/Fab";
 import AddIcon from "@mui/icons-material/Add";

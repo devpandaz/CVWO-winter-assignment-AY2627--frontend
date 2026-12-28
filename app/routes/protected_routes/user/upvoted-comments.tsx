@@ -1,16 +1,9 @@
-import { API_BASE_URL } from "~/lib/constants";
+
 import type { Route } from "./+types/upvoted-comments";
-import axios, { type AxiosResponse } from "axios";
-import { Form, Link, redirect, useFetcher } from "react-router";
-import { fetchResource, refreshAccessToken } from "~/lib/utils";
-import { signOut, updateAccessToken } from "~/features/user/userSlice";
-import { Box, Card, Typography } from "@mui/material";
-import CardContent from "@mui/material/CardContent";
-import CardActions from "@mui/material/CardActions";
-import type { Comment, Post, Topic } from "~/lib/types";
-import Fab from "@mui/material/Fab";
-import AddIcon from "@mui/icons-material/Add";
-import { CommentCard, PostCard } from "~/components/post-and-comments";
+import { redirect, } from "react-router";
+import { fetchResource, } from "~/lib/utils";
+import type { Comment, } from "~/lib/types";
+import { CommentCard, } from "~/components/post-and-comments";
 import { store } from "~/store";
 
 export async function clientLoader({ params }: Route.ClientLoaderArgs) {
