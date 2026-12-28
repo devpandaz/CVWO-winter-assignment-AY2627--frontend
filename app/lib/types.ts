@@ -59,7 +59,8 @@ export interface Comment {
     replies: Comment[]
 }
 
-export interface Moderator {
+export interface TopicModerator {
+    topic: Topic
     user: User
     permissions: Permission[]
 }

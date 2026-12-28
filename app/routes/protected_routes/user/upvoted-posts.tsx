@@ -11,8 +11,12 @@ import type { Post, Topic } from "~/lib/types";
 import Fab from "@mui/material/Fab";
 import AddIcon from "@mui/icons-material/Add";
 import { PostCard } from "~/components/post-and-comments";
+import { store } from "~/store";
 
 export async function clientLoader({ params }: Route.ClientLoaderArgs) {
+  if (params.username != store.getState().user?.username) {
+    return redirect("/topics")
+  }
   const upvotedPosts = await fetchResource<Post[]>(
     "get",
     `/user/${params.username}/upvoted-posts`,
@@ -29,10 +33,9 @@ export default function UpvotedPosts({
   loaderData: upvotedPosts,
   params,
 }: Route.ComponentProps) {
-  console.log(upvotedPosts);
   return (
     <>
-      {upvotedPosts.length == 0 && <p>You haven't made any posts yet. </p>}
+      {upvotedPosts.length == 0 && <p>You haven't upvoted any posts yet. </p>}
       {upvotedPosts.map((post) => (
         <Box key={post.ID} sx={{ minWidth: 275 }}>
           <PostCard post={post} topic={post.topic} detailed={false} inView="profile" />

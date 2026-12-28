@@ -2,7 +2,7 @@ import TextField from "@mui/material/TextField";
 import Fab from "@mui/material/Fab";
 import AddIcon from "@mui/icons-material/Add";
 import type {
-  Moderator as ModeratorType,
+  TopicModerator as ModeratorType,
   Permission,
   Topic,
 } from "~/lib/types";
@@ -50,7 +50,7 @@ import FormLabel from "@mui/material/FormLabel";
 import FormControl from "@mui/material/FormControl";
 import FormHelperText from "@mui/material/FormHelperText";
 import { topicContext } from "../context";
-import { Moderator, ModeratorPermissionsCheckboxes } from "../../../../../components/moderator";
+import { TopicModerator, ModeratorPermissionsCheckboxes } from "../../../../../components/moderator";
 
 export async function clientLoader({
   params,
@@ -108,7 +108,7 @@ export function HydrateFallback() {
   return <div>Loading...</div>;
 }
 
-export default function Moderators({
+export default function TopicModerators({
   params,
   loaderData,
 }: Route.ComponentProps) {
@@ -198,7 +198,7 @@ export default function Moderators({
       )}
       <List>
         {moderators.map((moderator) => (
-          <Moderator
+          <TopicModerator
             topicName={params.topicName}
             moderator={moderator}
             onlyOneEverythingModeratorLeft={onlyOneEverythingModeratorLeft}

@@ -1,4 +1,4 @@
-import type { Moderator, Permission, Topic } from "~/lib/types";
+import type { TopicModerator, Permission, Topic } from "~/lib/types";
 import { fetchResource } from "~/lib/utils";
 import type { Route } from "./+types/delete";
 import { Box, Button, ButtonGroup, Card } from "@mui/material";

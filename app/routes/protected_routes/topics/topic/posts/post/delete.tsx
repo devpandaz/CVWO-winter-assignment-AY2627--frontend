@@ -28,9 +28,10 @@ export async function clientAction({
   request,
   params,
 }: Route.ClientActionArgs) {
+
   try {
     let formData = await request.formData();
-    let fromView = formData.get("fromView") as "topic" | "profile";
+    let fromPath = formData.get("fromPath") as string
 
     await fetchResource(
       "post",
@@ -38,12 +39,12 @@ export async function clientAction({
       {},
     );
 
-    if (fromView == "topic") {
+    if (fromPath.includes("topic")) {
       // we came from topic view, redirect back to list of posts for that topic after deleting
       return redirect(`/topics/${params.topicName}/posts`);
     } else {
-      // we came from profile view, redirect back to list of posts for that user profile
-      return redirect(`/user/${store.getState().user?.username}/posts`);
+      // we came from profile view (i.e. created/upvoted/downvoted posts), redirect back to list of posts for that user profile
+      return redirect(`/user/${store.getState().user?.username}/${fromPath.slice(fromPath.lastIndexOf("/"))}`);
     }
   } catch (error) {
     if (axios.isAxiosError<{ status: string; error: string }>(error)) {

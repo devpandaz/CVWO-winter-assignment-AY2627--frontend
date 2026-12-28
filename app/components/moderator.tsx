@@ -1,4 +1,4 @@
-import type { Moderator, Permission, Topic } from "~/lib/types";
+import type { TopicModerator, Permission, Topic } from "~/lib/types";
 import type { clientAction } from "../routes/protected_routes/topics/topic/moderators/edit";
 import { fetchResource } from "~/lib/utils";
 import type { Route } from "../routes/protected_routes/topics/topic/moderators/+types/list";
@@ -12,7 +12,6 @@ import axios from "axios";
 import { API_BASE_URL, MODERATOR_PERMISSIONS } from "~/lib/constants";
 import * as React from "react";
 import { styled } from "@mui/material/styles";
-import List from "@mui/material/List";
 import ListItem from "@mui/material/ListItem";
 import ListItemAvatar from "@mui/material/ListItemAvatar";
 import ListItemIcon from "@mui/material/ListItemIcon";
@@ -114,12 +113,12 @@ export function ModeratorPermissionsCheckboxes({initialCheckedPermissions: check
   );
 }
 
-export function Moderator({
+export function TopicModerator({
   moderator,
   topicName,
   onlyOneEverythingModeratorLeft,
 }: {
-  moderator: Moderator;
+  moderator: TopicModerator;
   topicName: string;
   onlyOneEverythingModeratorLeft: boolean;
 }) {
@@ -216,11 +215,6 @@ export function Moderator({
           </>
         }
       >
-        {/* <ListItemAvatar>
-              <Avatar>
-                <FolderIcon />
-              </Avatar>
-            </ListItemAvatar> */}
         <ListItemText
           primary={moderator.user.name}
           secondary={moderator.permissions.map((p) => p.name).join(", ")}

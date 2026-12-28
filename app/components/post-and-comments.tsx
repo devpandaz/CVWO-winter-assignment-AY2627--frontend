@@ -20,7 +20,7 @@ import {
 import CardContent from "@mui/material/CardContent";
 import CardActions from "@mui/material/CardActions";
 import React, { useEffect, useRef, ViewTransition } from "react";
-import { Form, Link, NavLink, Outlet, useFetcher } from "react-router";
+import { Form, Link, NavLink, Outlet, useFetcher, useLocation } from "react-router";
 import axios from "axios";
 import { API_BASE_URL } from "~/lib/constants";
 import { checkUserCanModerate } from "../routes/protected_routes/topics/topic/moderators/utils";
@@ -101,6 +101,8 @@ export function PostCard({
 
     setCopiedPostURLSnackbarOpen(false);
   };
+
+  const location = useLocation()
 
   return (
     <Card variant="outlined">
@@ -183,7 +185,7 @@ export function PostCard({
               size="small"
               onClick={() => {
                 fetcher.submit(
-                  { fromView: inView },
+                  { fromPath: location.pathname },
                   {
                     action: `${basePath}/delete`,
                     method: "post",
