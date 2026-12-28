@@ -7,7 +7,7 @@ import ThumbUpIcon from "@mui/icons-material/ThumbUp";
 import ThumbDownIcon from "@mui/icons-material/ThumbDown";
 import IconButton from "@mui/material/IconButton";
 import { fetchResource } from "~/lib/utils";
-import type { Route } from "../+types/view";
+import type { Route } from "../routes/protected_routes/topics/topic/+types/view";
 import {
   Box,
   Button,
@@ -19,12 +19,12 @@ import {
 } from "@mui/material";
 import CardContent from "@mui/material/CardContent";
 import CardActions from "@mui/material/CardActions";
-import React, { ViewTransition } from "react";
+import React, { useEffect, useRef, ViewTransition } from "react";
 import { Form, Link, NavLink, Outlet, useFetcher } from "react-router";
 import axios from "axios";
 import { API_BASE_URL } from "~/lib/constants";
-import { checkUserCanModerate } from "../moderators/utils";
-import { topicContext } from "../context";
+import { checkUserCanModerate } from "../routes/protected_routes/topics/topic/moderators/utils";
+import { topicContext } from "../routes/protected_routes/topics/topic/context";
 // Adds support for English language.
 import "react-time-ago/locale/en";
 import { RichTextReadOnly, type RichTextEditorRef } from "mui-tiptap";
@@ -35,15 +35,18 @@ import WysiwygEditor from "~/components/wysiwyg/editor";
 import type { SnackbarCloseReason } from "@mui/material/Snackbar";
 import Snackbar from "@mui/material/Snackbar";
 import CloseIcon from "@mui/icons-material/Close";
+import type { ReactReduxContextValue } from "react-redux";
 
 export function PostCard({
   post,
   topic,
   detailed = true,
+  inView,
 }: {
   post: Post;
   topic: Topic;
   detailed?: boolean;
+  inView: "topic" | "profile";
 }) {
   const currentUser = useAppSelector((state) => state.user);
   const extensions = useExtensions();
@@ -67,10 +70,14 @@ export function PostCard({
       {" "}
       <Typography sx={{ color: "text.secondary", fontSize: 14 }}>
         {postIsDeleted ? (
-          // comment was deleted
+          // post was deleted
           "[deleted]"
+        ) : inView == "topic" ? (
+          // in topic view, we show user name who posted
+          <Link to={`/user/${post.user.name}/posts`}>{post.user.name}</Link>
         ) : (
-          <Link to={`/users/${post.user.name}`}>{post.user.name}</Link>
+          // in profile view, we show topic name where the post belongs
+          <Link to={`/topics/${topic.name}/posts`}>{topic.name}</Link>
         )}
         {bull}
         <ReactTimeAgo date={post.CreatedAt} locale="en" />
@@ -101,7 +108,8 @@ export function PostCard({
         {detailed ? (
           <>
             {postMetadata}
-            {!postIsDeleted && (
+            {!postIsDeleted && post.body != "<p></p>" && (
+              // only show post body if not [deleted] and not empty (<p></p>)
               <RichTextReadOnly
                 content={post.body}
                 extensions={extensions}
@@ -175,7 +183,7 @@ export function PostCard({
               size="small"
               onClick={() => {
                 fetcher.submit(
-                  {},
+                  { fromView: inView },
                   {
                     action: `${basePath}/delete`,
                     method: "post",
@@ -189,7 +197,9 @@ export function PostCard({
         <Button
           size="small"
           onClick={async () => {
-            await navigator.clipboard.writeText(window.location.href);
+            await navigator.clipboard.writeText(
+              `${window.location.origin}/topics/${topic.name}/posts/${post.ID}`,
+            );
             setCopiedPostURLSnackbarOpen(true);
           }}
         >
@@ -212,10 +222,20 @@ export function CommentCard({
   topic,
   post,
   comment,
+  inView,
+  focusCommentRef,
+  focusCommentID,
 }: {
   topic: Topic;
   post: Post;
   comment: Comment;
+  inView: "post" | "profile";
+  focusCommentRef?: React.RefObject<null | {
+    divRef: React.RefObject<HTMLDivElement | null>;
+    triggerReply: () => void;
+    triggerEdit: () => void;
+  }>;
+  focusCommentID?: number | null;
 }) {
   const currentUser = useAppSelector((state) => state.user);
   const extensions = useExtensions();
@@ -243,13 +263,29 @@ export function CommentCard({
           "[deleted]"
         ) : (
           <>
-            <Link to={`/users/${comment.user.name}`}>{comment.user.name}</Link>
-            {comment.user.ID == post.userID && (
-              <span
-                style={{ marginLeft: 5, fontWeight: "bold", color: "blue" }}
-              >
-                OP
-              </span>
+            {inView == "post" ? (
+              // in post view, we show user name who commented
+              <>
+                <Link to={`/user/${comment.user.name}/posts`}>
+                  {comment.user.name}
+                </Link>
+                {comment.user.ID == post.userID && (
+                  <span
+                    style={{ marginLeft: 5, fontWeight: "bold", color: "blue" }}
+                  >
+                    OP
+                  </span>
+                )}
+              </>
+            ) : (
+              // in profile view, we show topic name and post title where the comment belongs
+              <>
+                <Link to={`/topics/${topic.name}`}>{topic.name}</Link>
+                {bull}
+                <Link to={`/topics/${topic.name}/posts/${post.ID}`}>
+                  {post.title}
+                </Link>
+              </>
             )}
           </>
         )}
@@ -263,7 +299,7 @@ export function CommentCard({
   const [editing, setEditing] = React.useState(false);
 
   const marginLeft =
-    comment.path == ""
+    comment.path == "" || inView == "profile" // in user profile view, the comments are not listed hierarchically, ie they dont have "replies"
       ? 0
       : NESTED_COMMENT_MARGIN_LEFT_UNIT_WIDTH * comment.path.split(".").length;
 
@@ -307,8 +343,32 @@ export function CommentCard({
     setCopiedCommentURLSnackbarOpen(false);
   };
 
+  function triggerReply() {
+    setReplying(true);
+  }
+  function triggerEdit() {
+    setEditing(true);
+  }
+
+  useEffect(() => {
+    ref.current?.scrollIntoView({
+      behavior: "smooth",
+      block: "nearest",
+      inline: "center",
+    });
+    rteRef.current?.editor?.commands.focus("end");
+  }, [editing]);
+
+  const ref = useRef<HTMLDivElement>(null);
+
+  if (comment.ID == focusCommentID) {
+    if (focusCommentRef !== undefined) {
+      focusCommentRef.current = { divRef: ref, triggerReply, triggerEdit };
+    }
+  }
+
   return (
-    <>
+    <div ref={ref}>
       <Card
         variant="outlined"
         sx={{
@@ -316,33 +376,50 @@ export function CommentCard({
         }}
       >
         <CardContent>
-          {commentMetadata}
-          {editing ? (
+          {inView == "post" ? (
+            // in post view
             <>
-              <WysiwygEditor
-                rteRef={rteRef}
-                placeholder=""
-                initialContent={comment.body}
-              />
-              <Button
-                onClick={() => {
-                  setEditing(false);
-                }}
-              >
-                Cancel
-              </Button>
-              <Button variant="contained" onClick={onSaveEdits}>
-                Save Edits
-              </Button>
-              {fetcher.data?.error && (
-                <p style={{ color: "red" }}>{fetcher.data.error}</p>
+              {commentMetadata}
+              {editing ? (
+                <>
+                  <WysiwygEditor
+                    rteRef={rteRef}
+                    placeholder=""
+                    initialContent={comment.body}
+                  />
+                  <Button
+                    onClick={() => {
+                      setEditing(false);
+                    }}
+                  >
+                    Cancel
+                  </Button>
+                  <Button variant="contained" onClick={onSaveEdits}>
+                    Save Edits
+                  </Button>
+                  {fetcher.data?.error && (
+                    <p style={{ color: "red" }}>{fetcher.data.error}</p>
+                  )}
+                </>
+              ) : (
+                <RichTextReadOnly
+                  content={commentIsDeleted ? "<p>[deleted]</p>" : comment.body}
+                  extensions={extensions}
+                />
               )}
             </>
           ) : (
-            <RichTextReadOnly
-              content={commentIsDeleted ? "<p>[deleted]</p>" : comment.body}
-              extensions={extensions}
-            />
+            // in profile view, clicking on the comment card links to the where the comment is in the post view
+            <CardActionArea
+              component={Link}
+              to={`/topics/${topic.name}/posts/${post.ID}?viewCommentID=${comment.ID}`}
+            >
+              {commentMetadata}
+              <RichTextReadOnly
+                content={commentIsDeleted ? "<p>[deleted]</p>" : comment.body}
+                extensions={extensions}
+              />
+            </CardActionArea>
           )}
         </CardContent>
         <CardActions>
@@ -391,13 +468,20 @@ export function CommentCard({
             )}
           </IconButton>
 
-          {!commentIsDeleted && comment.user.name == currentUser?.username && (
-            // only owner of comment can edit comment, NOT EVEN moderator
+          {inView == "post" ? (
+            !commentIsDeleted &&
+            comment.user.name == currentUser?.username && (
+              // only owner of comment can edit comment, NOT EVEN moderator
+              <Button size="small" onClick={triggerEdit}>
+                Edit
+              </Button>
+            )
+          ) : (
+            // in profile view, take user back to post view to edit this comment there
             <Button
+              component={Link}
+              to={`${window.location.origin}/topics/${topic.name}/posts/${post.ID}?editCommentID=${comment.ID}`}
               size="small"
-              onClick={() => {
-                setEditing(true);
-              }}
             >
               Edit
             </Button>
@@ -421,31 +505,43 @@ export function CommentCard({
                 Delete
               </Button>
             )}
+
+          {inView == "post" ? (
+            <Button
+              size="small"
+              disabled={commentIsDeleted}
+              onClick={triggerReply}
+            >
+              Reply
+            </Button>
+          ) : (
+            // in profile view, take user back to post view to reply to this comment there
+            <Button
+              component={Link}
+              to={`${window.location.origin}/topics/${topic.name}/posts/${post.ID}?replyCommentID=${comment.ID}`}
+              size="small"
+            >
+              Reply
+            </Button>
+          )}
+
           <Button
             size="small"
-            disabled={commentIsDeleted}
-            onClick={() => {
-              setReplying(true);
+            onClick={async () => {
+              await navigator.clipboard.writeText(
+                `${window.location.origin}/topics/${topic.name}/posts/${post.ID}?viewCommentID=${comment.ID}`,
+              );
+              setCopiedCommentURLSnackbarOpen(true);
             }}
           >
-            Reply
+            Share
           </Button>
-
-        <Button
-          size="small"
-          onClick={async () => {
-            await navigator.clipboard.writeText(`${window.location.origin}/topics/${topic.name}/posts/5/comments/${comment.ID}`);
-            setCopiedCommentURLSnackbarOpen(true);
-          }}
-        >
-          Share
-        </Button>
-        <Snackbar
-          open={copiedCommentURLSnackbarOpen}
-          autoHideDuration={5000}
-          onClose={handleCloseCopiedCommentURLSnackbar}
-          message="Copied Comment URL to clipboard."
-        />
+          <Snackbar
+            open={copiedCommentURLSnackbarOpen}
+            autoHideDuration={5000}
+            onClose={handleCloseCopiedCommentURLSnackbar}
+            message="Copied Comment URL to clipboard."
+          />
         </CardActions>
       </Card>
       {replying && (
@@ -455,11 +551,20 @@ export function CommentCard({
           parentComment={comment}
         />
       )}
-      {comment.replies.map((r) => (
-        // recursively displays replies
-        <CommentCard topic={topic} post={post} comment={r} />
-      ))}
-    </>
+      {inView == "post" &&
+        // only in post view are the comments listed hierarchically, ie they have "replies"
+        comment.replies.map((r) => (
+          // recursively displays replies
+          <CommentCard
+            topic={topic}
+            post={post}
+            comment={r}
+            inView="post"
+            focusCommentRef={focusCommentRef}
+            focusCommentID={focusCommentID}
+          />
+        ))}
+    </div>
   );
 }
 
@@ -511,8 +616,19 @@ export function NewComment({
     }
   }, [fetcher.data]);
 
+  useEffect(() => {
+    ref.current?.scrollIntoView({
+      behavior: "smooth",
+      block: "nearest",
+      inline: "center",
+    });
+    rteRef.current?.editor?.commands.focus();
+  }, []);
+
+  const ref = useRef<HTMLElement>(null);
+
   return (
-    <Box component="main" sx={{ maxWidth: 1207, marginLeft }}>
+    <Box component="main" sx={{ maxWidth: 1207, marginLeft }} ref={ref}>
       <WysiwygEditor
         rteRef={rteRef}
         placeholder={

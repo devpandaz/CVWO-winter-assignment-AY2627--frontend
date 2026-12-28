@@ -25,7 +25,7 @@ import Typography from "@mui/material/Typography";
 import FolderIcon from "@mui/icons-material/Folder";
 import DeleteIcon from "@mui/icons-material/Delete";
 import { store } from "~/store";
-import type { PermissionsCheckboxState } from "./components";
+import type { PermissionsCheckboxState } from "../../../../../components/moderator";
 
 export async function clientAction({
   request,

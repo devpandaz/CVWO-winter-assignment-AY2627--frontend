@@ -47,7 +47,13 @@ export default [
                         ])
                     ]),
                 ]),
-                route("users/:username", "routes/protected_routes/user-profile.tsx"),
+                layout("routes/protected_routes/user/profile.tsx", [
+                    ...prefix("user/:username", [
+                        route("posts", "routes/protected_routes/user/posts.tsx"),
+                        route("comments", "routes/protected_routes/user/comments.tsx"),
+                        route("upvoted-posts", "routes/protected_routes/user/upvoted-posts.tsx"),
+                    ]),
+                ]),
                 ...prefix("account", [
                     index("routes/protected_routes/account/home.tsx"),
                     route("change-password", "routes/protected_routes/account/change-password.tsx"),

@@ -56,30 +56,30 @@ export async function fetchResource<T>(method: "get" | "post", uri: string, post
             if (error.status == 401) {
                 // Unauthorized
                 try {
-                if (error.response?.data.trim() == "token is expired") {
-                    try {
-                        // access token have expired, "token is expired" error is returned from Golang backend jwtauth middleware
-                        // so we try to refresh the access token,
-                        // and update Redux state for access token
-                        store.dispatch(updateAccessToken(await refreshAccessToken()));
+                    if (error.response?.data.trim() == "token is expired") {
+                        try {
+                            // access token have expired, "token is expired" error is returned from Golang backend jwtauth middleware
+                            // so we try to refresh the access token,
+                            // and update Redux state for access token
+                            store.dispatch(updateAccessToken(await refreshAccessToken()));
 
-                        console.log("refreshed access token");
-                        // and then try the request again
-                        const response: AxiosResponse<T> = await (method == "get" ? getResource() : postResource());
+                            console.log("refreshed access token");
+                            // and then try the request again
+                            const response: AxiosResponse<T> = await (method == "get" ? getResource() : postResource());
 
-                        return response.data;
-                    } catch {
-                        console.error(error);
-                        // either refreshAccessToken() failed, or after refreshing access token the original request still fails
-                        // so we ask user sign in again
+                            return response.data;
+                        } catch {
+                            console.error(error);
+                            // either refreshAccessToken() failed, or after refreshing access token the original request still fails
+                            // so we ask user sign in again
+                            return redirect("/auth/sign-in");
+                        }
+                    } else {
                         return redirect("/auth/sign-in");
                     }
-                } else {
-                    return redirect("/auth/sign-in");
+                } catch {
+                    throw error
                 }
-            } catch {
-                throw error
-            }
             } else {
                 throw error;
             }

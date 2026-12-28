@@ -107,7 +107,7 @@ export default function ConfigureTopic({
         <AccordionDetails>
           <fetcher1.Form
             id="edit-form"
-            action={`/topics/${topic.name}/config/edit.tsx`}
+            action={`/topics/${topic.name}/config/edit`}
             method="post"
           >
             <Stack direction="column" spacing={3}>

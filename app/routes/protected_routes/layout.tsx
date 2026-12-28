@@ -46,6 +46,6 @@ export const clientMiddleware: Route.ClientMiddlewareFunction[] = [
 ];
 
 export default function ProtectedRoutesLayout() {
-  // this layout file/route engulf all PROTECTED ROUTES, so will run authMiddleware
+  // this layout file/route engulfs all PROTECTED ROUTES, so will run authMiddleware
   return <Outlet />;
 }

@@ -6,7 +6,6 @@ import type {
   Permission,
   Topic,
 } from "~/lib/types";
-import Moderator from "./moderator";
 import { fetchResource } from "~/lib/utils";
 import type { Route } from "./+types/list";
 import { Box, Button, ButtonGroup, Card } from "@mui/material";
@@ -51,7 +50,7 @@ import FormLabel from "@mui/material/FormLabel";
 import FormControl from "@mui/material/FormControl";
 import FormHelperText from "@mui/material/FormHelperText";
 import { topicContext } from "../context";
-import { ModeratorPermissionsCheckboxes } from "./components";
+import { Moderator, ModeratorPermissionsCheckboxes } from "../../../../../components/moderator";
 
 export async function clientLoader({
   params,

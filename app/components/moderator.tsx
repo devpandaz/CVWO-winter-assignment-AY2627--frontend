@@ -1,9 +1,11 @@
 import type { Moderator, Permission, Topic } from "~/lib/types";
+import type { clientAction } from "../routes/protected_routes/topics/topic/moderators/edit";
 import { fetchResource } from "~/lib/utils";
-import type { Route } from "./+types/list";
+import type { Route } from "../routes/protected_routes/topics/topic/moderators/+types/list";
 import { Box, Button, ButtonGroup, Card } from "@mui/material";
 import CardContent from "@mui/material/CardContent";
 import CardActions from "@mui/material/CardActions";
+import { checkUserCanModerate } from "../routes/protected_routes/topics/topic/moderators/utils";
 import { ViewTransition } from "react";
 import { Form, Link, NavLink, Outlet, useFetcher } from "react-router";
 import axios from "axios";
@@ -35,11 +37,84 @@ import DialogTitle from "@mui/material/DialogTitle";
 import FormLabel from "@mui/material/FormLabel";
 import FormControl from "@mui/material/FormControl";
 import FormHelperText from "@mui/material/FormHelperText";
-import { ModeratorPermissionsCheckboxes } from "./components";
-import type { clientAction } from "./edit";
-import { checkUserCanModerate } from "./utils";
 
-export default function Moderator({
+export type PermissionsCheckboxState = {
+  [name in Permission["name"]]: boolean;
+};
+export function ModeratorPermissionsCheckboxes({initialCheckedPermissions: checkedPermissions}: {
+  initialCheckedPermissions: Permission[],
+}) {
+  function getInitialState() {
+    const initialState: PermissionsCheckboxState = {
+      Everything: false,
+      Followers: false,
+      Config: false,
+      "Posts & Comments": false,
+    };
+    if (checkedPermissions.some((p) => p.name == "Everything")) {
+      MODERATOR_PERMISSIONS.forEach((p) => {
+        initialState[p.name] = true;
+      });
+    } else {
+      checkedPermissions.forEach((p) => {
+        initialState[p.name] = true;
+      });
+    }
+    return initialState;
+  }
+  const [permissionsCheckboxState, setPermissionsCheckboxState] =
+    React.useState(getInitialState());
+
+  const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const permissionName = event.target.name as Permission["name"];
+    if (permissionName == "Everything") {
+      MODERATOR_PERMISSIONS.forEach((p) => {
+        setPermissionsCheckboxState((state) => ({
+          ...state,
+          [p.name]: event.target.checked,
+        }));
+      });
+    } else {
+      setPermissionsCheckboxState((state) => ({
+        ...state,
+        [permissionName]: event.target.checked,
+      }));
+      if (!event.target.checked) {
+        setPermissionsCheckboxState((state) => ({
+          ...state,
+          Everything: false,
+        }));
+      }
+    }
+  };
+  return (
+    <FormControl required sx={{ m: 3 }} component="fieldset" variant="standard">
+      {/* <FormLabel component="legend">
+                Edit Permissions of {moderator.user.name}
+              </FormLabel> */}
+      <FormGroup>
+        {MODERATOR_PERMISSIONS.map((p) => (
+          <>
+            <FormControlLabel
+              control={
+                <Checkbox
+                  checked={permissionsCheckboxState[p.name]}
+                  onChange={handleChange}
+                  name={p.name}
+                />
+              }
+              label={p.name}
+            />
+            {p.description}
+          </>
+        ))}
+      </FormGroup>
+      {/* <FormHelperText>Be careful</FormHelperText> */}
+    </FormControl>
+  );
+}
+
+export function Moderator({
   moderator,
   topicName,
   onlyOneEverythingModeratorLeft,

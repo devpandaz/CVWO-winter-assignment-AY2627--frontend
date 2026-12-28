@@ -36,7 +36,7 @@ import { styled, alpha } from "@mui/material/styles";
 import InputBase from "@mui/material/InputBase";
 import SearchIcon from "@mui/icons-material/Search";
 
-const pages = ["Products", "Pricing", "Blog"];
+const pages = ["Topics", ];
 const settings = ["Profile", "Account", "Sign Out"];
 
 const Search = styled("div")(({ theme }) => ({
@@ -110,7 +110,7 @@ function ResponsiveAppBar() {
   async function onSignOut() {
     try {
       // to revoke refresh token from db (if any)
-      // and to remove the refresh token cookie
+      // and to remove the refresh token cookie stored in browser
       await axios.post(
         `${API_BASE_URL}/auth/sign-out`,
         {},
@@ -131,7 +131,7 @@ function ResponsiveAppBar() {
   function onUserMenuItemClicked(setting: string) {
     switch (setting) {
       case "Profile":
-        navigate(`/user/${currentUser!.username}`);
+        navigate(`/user/${currentUser!.username}/posts`);
         break;
       case "Account":
         navigate("/account");
@@ -141,6 +141,14 @@ function ResponsiveAppBar() {
         break;
     }
     handleCloseUserMenu();
+  }
+  function onNavMenuItemClicked(page: string) {
+    switch (page) {
+      case "Topics":
+        navigate("/topics");
+        break;
+    }
+    handleCloseNavMenu();
   }
 
   const currentUser = useAppSelector((state) => state.user);
@@ -198,7 +206,7 @@ function ResponsiveAppBar() {
                 sx={{ display: { xs: "block", md: "none" } }}
               >
                 {pages.map((page) => (
-                  <MenuItem key={page} onClick={handleCloseNavMenu}>
+                  <MenuItem key={page} onClick={() => onNavMenuItemClicked(page)}>
                     <Typography sx={{ textAlign: "center" }}>{page}</Typography>
                   </MenuItem>
                 ))}
@@ -230,7 +238,7 @@ function ResponsiveAppBar() {
                 {pages.map((page) => (
                   <Button
                     key={page}
-                    onClick={handleCloseNavMenu}
+                    onClick={() => onNavMenuItemClicked(page)}
                     sx={{ my: 2, color: "white", display: "block" }}
                   >
                     {page}
@@ -286,14 +294,6 @@ function ResponsiveAppBar() {
       </Container>
     </AppBar>
   );
-}
-
-export async function clientAction({ request }: Route.ClientActionArgs) {
-  console.log("is this action called");
-  // let formData = await request.formData();
-  // let title = formData.get("title");
-  // let project = await someApi.updateProject({ title });
-  // return project;
 }
 
 // this is just to refresh access token if user state is null

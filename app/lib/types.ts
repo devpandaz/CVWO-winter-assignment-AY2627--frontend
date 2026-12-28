@@ -1,5 +1,7 @@
 export interface User {
-    ID: number, name: string
+    ID: number, 
+    name: string
+    email: string
 }
 
 export interface Topic {
@@ -29,7 +31,10 @@ export interface Post {
     topicName: string;
     userID: number | null;
     Comments: null;
+
     user: User
+    topic: Topic;
+
     upvotedByCurrentUser: boolean | null // true for up, false for down, or nil for neither (didnt vote)
 }
 
@@ -43,7 +48,11 @@ export interface Comment {
     upvotes: number;
     Pinned: boolean;
     userID: number | null;
+
     user: User;
+    topic: Topic;
+    post: Post;
+
     postID: number;
     upvotedByCurrentUser: boolean | null; // true for up, false for down, or nil for neither (didnt vote)
 

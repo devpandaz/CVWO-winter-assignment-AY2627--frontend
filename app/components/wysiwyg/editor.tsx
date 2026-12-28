@@ -163,8 +163,7 @@ export default function WysiwygEditor({
           hide: !showMenuBar,
         },
         // Below is an example of adding a toggle within the outlined field
-        // for showing/hiding the editor menu bar, and a "submit" button for
-        // saving/viewing the HTML content
+        // for showing/hiding the editor menu bar
         footer: (
           <Stack
             direction="row"
