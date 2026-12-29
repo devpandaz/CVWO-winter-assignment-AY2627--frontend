@@ -4,7 +4,7 @@ import type { Route } from "./+types/view";
 import { Button, ButtonGroup, Card, Typography } from "@mui/material";
 import CardContent from "@mui/material/CardContent";
 import CardActions from "@mui/material/CardActions";
-import { Form, NavLink, Outlet, } from "react-router";
+import { NavLink, Outlet, } from "react-router";
 import axios from "axios";
 import { checkUserCanModerate } from "./moderators/utils";
 import { topicContext } from "./context";

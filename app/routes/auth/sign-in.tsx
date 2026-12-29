@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Form, redirect } from "react-router";
+import { Form, Link, redirect } from "react-router";
 import type { Route } from "./+types/sign-in";
 import Button from "@mui/material/Button";
 import IconButton from "@mui/material/IconButton";
@@ -13,7 +13,7 @@ import VisibilityOff from "@mui/icons-material/VisibilityOff";
 
 import axios, { type AxiosResponse } from "axios";
 import { API_BASE_URL } from "~/lib/constants";
-import { signIn, } from "~/features/user/userSlice";
+import { signIn } from "~/features/user/userSlice";
 
 import { store } from "~/store";
 
@@ -81,9 +81,7 @@ export default function SignIn({ actionData }: Route.ComponentProps) {
           name="username"
         />
         <FormControl sx={{ m: 1, width: "25ch" }} variant="outlined">
-          <InputLabel htmlFor={`${passwordId}-input`}>
-            Password
-          </InputLabel>
+          <InputLabel htmlFor={`${passwordId}-input`}>Password</InputLabel>
           <OutlinedInput
             id={`${passwordId}-input`}
             type={showPassword ? "text" : "password"}
@@ -111,6 +109,7 @@ export default function SignIn({ actionData }: Route.ComponentProps) {
         </Button>
         {actionData && <p>{actionData.error}</p>}
       </Form>
+      {/* <Link to={`/auth/forgot-password`}>Forgot Password</Link> */}
     </>
   );
 }
