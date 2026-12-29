@@ -61,6 +61,7 @@ export default [
                 ...prefix("account", [
                     index("routes/protected_routes/account/home.tsx"),
                     route("change-password", "routes/protected_routes/account/change-password.tsx"),
+                    route("change-username", "routes/protected_routes/account/change-username.tsx"),
                 ])
             ]
         ),

@@ -10,12 +10,13 @@ import FormControl from "@mui/material/FormControl";
 import TextField from "@mui/material/TextField";
 import Visibility from "@mui/icons-material/Visibility";
 import VisibilityOff from "@mui/icons-material/VisibilityOff";
-
+import Typography from "@mui/material/Typography";
 import axios, { type AxiosResponse } from "axios";
 import { API_BASE_URL } from "~/lib/constants";
 import { signIn } from "~/features/user/userSlice";
 
 import { store } from "~/store";
+import { Stack } from "@mui/material";
 
 export async function clientAction({ request }: Route.ClientActionArgs) {
   let formData = await request.formData();
@@ -74,42 +75,49 @@ export default function SignIn({ actionData }: Route.ComponentProps) {
     <>
       <h1>Sign In</h1>
       <Form method="post">
-        <TextField
-          id="outlined-basic"
-          label="Username"
-          variant="outlined"
-          name="username"
-        />
-        <FormControl sx={{ m: 1, width: "25ch" }} variant="outlined">
-          <InputLabel htmlFor={`${passwordId}-input`}>Password</InputLabel>
-          <OutlinedInput
-            id={`${passwordId}-input`}
-            type={showPassword ? "text" : "password"}
-            endAdornment={
-              <InputAdornment position="end">
-                <IconButton
-                  aria-label={
-                    showPassword ? "hide the password" : "display the password"
-                  }
-                  onClick={handleClickShowPassword}
-                  onMouseDown={handleMouseDownPassword}
-                  onMouseUp={handleMouseUpPassword}
-                  edge="end"
-                >
-                  {showPassword ? <VisibilityOff /> : <Visibility />}
-                </IconButton>
-              </InputAdornment>
-            }
-            label="Password"
-            name="password"
+        <Stack spacing={2}>
+          <TextField
+            id="outlined-basic"
+            label="Username"
+            variant="outlined"
+            name="username"
           />
-        </FormControl>
-        <Button variant="contained" type="submit">
-          Submit
-        </Button>
-        {actionData && <p>{actionData.error}</p>}
+          <FormControl variant="outlined">
+            <InputLabel htmlFor={`${passwordId}-input`}>Password</InputLabel>
+            <OutlinedInput
+              id={`${passwordId}-input`}
+              type={showPassword ? "text" : "password"}
+              endAdornment={
+                <InputAdornment position="end">
+                  <IconButton
+                    aria-label={
+                      showPassword
+                        ? "hide the password"
+                        : "display the password"
+                    }
+                    onClick={handleClickShowPassword}
+                    onMouseDown={handleMouseDownPassword}
+                    onMouseUp={handleMouseUpPassword}
+                    edge="end"
+                  >
+                    {showPassword ? <VisibilityOff /> : <Visibility />}
+                  </IconButton>
+                </InputAdornment>
+              }
+              label="Password"
+              name="password"
+            />
+          </FormControl>
+          <Button variant="contained" type="submit">
+            Submit
+          </Button>
+          <Typography variant="subtitle1" sx={{ color: "red" }}>
+            {actionData && actionData.error}
+          </Typography>
+        </Stack>
       </Form>
       {/* <Link to={`/auth/forgot-password`}>Forgot Password</Link> */}
+      <Link to={`/auth/sign-up`}>Sign Up</Link>
     </>
   );
 }

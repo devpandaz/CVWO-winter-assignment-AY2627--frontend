@@ -30,6 +30,9 @@ export const userSlice = createSlice({
     updateAccessToken: (state, action: PayloadAction<string>) => {
       state!.accessToken = action.payload
     },
+    updateUsername: (state, action: PayloadAction<string>) => {
+      state!.username = action.payload
+    },
     signIn: (state, action: PayloadAction<{ username: string, accessToken: string }>) => {
       return {
         username: action.payload.username,
@@ -43,7 +46,7 @@ export const userSlice = createSlice({
 })
 
 // Action creators are generated for each case reducer function
-export const { updateAccessToken, signIn, signOut } = userSlice.actions
+export const { updateAccessToken, updateUsername, signIn, signOut } = userSlice.actions
 
 // Other code such as selectors can use the imported `RootState` type
 export const selectCurrentUser = (state: RootState) => state.user

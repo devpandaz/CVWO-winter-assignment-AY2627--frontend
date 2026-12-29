@@ -1,13 +1,10 @@
 import CssBaseline from "@mui/material/CssBaseline";
-import { Outlet, useNavigate } from "react-router";
+import { Link, Outlet, useNavigate } from "react-router";
 import type { Route } from "./+types/layout";
 import { store } from "~/store";
 import axios, { type AxiosResponse } from "axios";
 import { API_BASE_URL } from "~/lib/constants";
-import {
-  signIn,
-  signOut,
-} from "~/features/user/userSlice";
+import { signIn, signOut } from "~/features/user/userSlice";
 import { useAppSelector, useAppDispatch } from "../../app/hooks";
 
 import * as React from "react";
@@ -28,7 +25,7 @@ import { styled, alpha } from "@mui/material/styles";
 import InputBase from "@mui/material/InputBase";
 // import SearchIcon from "@mui/icons-material/Search";
 
-const pages = ["Topics", ];
+const pages = ["Topics"];
 const settings = ["Profile", "Account", "Sign Out"];
 
 const Search = styled("div")(({ theme }) => ({
@@ -155,7 +152,7 @@ function ResponsiveAppBar() {
             variant="h6"
             noWrap
             component="a"
-            href="#app-bar-with-responsive-menu"
+            // href="#app-bar-with-responsive-menu"
             sx={{
               mr: 2,
               display: { xs: "none", md: "flex" },
@@ -198,7 +195,10 @@ function ResponsiveAppBar() {
                 sx={{ display: { xs: "block", md: "none" } }}
               >
                 {pages.map((page) => (
-                  <MenuItem key={page} onClick={() => onNavMenuItemClicked(page)}>
+                  <MenuItem
+                    key={page}
+                    onClick={() => onNavMenuItemClicked(page)}
+                  >
                     <Typography sx={{ textAlign: "center" }}>{page}</Typography>
                   </MenuItem>
                 ))}
@@ -210,7 +210,7 @@ function ResponsiveAppBar() {
             variant="h5"
             noWrap
             component="a"
-            href="#app-bar-with-responsive-menu"
+            href="/topics"
             sx={{
               mr: 2,
               display: { xs: "flex", md: "none" },
@@ -282,6 +282,25 @@ function ResponsiveAppBar() {
               </Box>
             </>
           )}
+          {currentUser === null && (
+            <Box sx={{ ml: "auto" }}>
+          <Typography
+            variant="button"
+            noWrap
+            component={Link}
+            to={"/auth/sign-in"}
+            sx={{
+              // fontFamily: "monospace",
+              // fontWeight: 700,
+              // letterSpacing: ".3rem",
+              color: "inherit",
+              // textDecoration: "none",
+            }}
+          >
+            Sign In
+          </Typography>
+            </Box>
+          )}
         </Toolbar>
       </Container>
     </AppBar>
@@ -330,7 +349,9 @@ export default function Layout() {
     <>
       <CssBaseline />
       <ResponsiveAppBar />
-      <Outlet />
+      <Box component="main" sx={{ px: 2 }}>
+        <Outlet />
+      </Box>
     </>
   );
 }
