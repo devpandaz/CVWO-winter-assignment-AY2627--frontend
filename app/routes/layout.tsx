@@ -163,7 +163,7 @@ function ResponsiveAppBar() {
               textDecoration: "none",
             }}
           >
-            CVWO
+            GwG
           </Typography>
 
           {currentUser && (
@@ -209,8 +209,8 @@ function ResponsiveAppBar() {
           <Typography
             variant="h5"
             noWrap
-            component="a"
-            href="/topics"
+            component={Link}
+            to="/topics"
             sx={{
               mr: 2,
               display: { xs: "flex", md: "none" },
@@ -222,7 +222,7 @@ function ResponsiveAppBar() {
               textDecoration: "none",
             }}
           >
-            CVWO
+          GwG
           </Typography>
           {currentUser && (
             <>

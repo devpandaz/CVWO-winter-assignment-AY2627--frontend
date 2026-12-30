@@ -3,7 +3,7 @@ import type { Route } from "./+types/home";
 
 export function meta({}: Route.MetaArgs) {
   return [
-    { title: "CVWO Winter Assignment 2027" },
+    { title: "Gossip with Go" },
     {
       name: "description",
       content: "CVWO Winter Assignment 2027",
@@ -22,7 +22,7 @@ export function HydrateFallback() {
 export default function Home() {
   return (
     <Box sx={{mt: 2}}>
-      <Typography sx={{textAlign: "center"}}>CVWO Winter Assignment 2027</Typography>
+      <Typography sx={{textAlign: "center"}}>CVWO Winter Assignment 2027: Gossip with Go (GwG)</Typography>
     </Box>
   );
 }
