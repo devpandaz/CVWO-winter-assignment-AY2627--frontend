@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, } from "react";
 import Typography from "@mui/material/Typography";
 import type { Comment, Post } from "~/lib/types";
 import { fetchResource } from "~/lib/utils";

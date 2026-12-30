@@ -1,7 +1,7 @@
 import type { Route } from "./+types/upvoted-posts";
 import { redirect, useNavigate } from "react-router";
 import { fetchResource } from "~/lib/utils";
-import { Box, Card, Typography } from "@mui/material";
+import { Card, Typography } from "@mui/material";
 import type { Post } from "~/lib/types";
 import { PostCardContent } from "~/components/post-and-comments";
 import { store } from "~/store";

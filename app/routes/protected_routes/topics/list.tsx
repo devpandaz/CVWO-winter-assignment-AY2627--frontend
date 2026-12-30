@@ -1,7 +1,7 @@
 import type { Route } from "./+types/list";
 import { Link } from "react-router";
 import { fetchResource } from "~/lib/utils";
-import { Box, Card, Stack, Typography } from "@mui/material";
+import { Card, Stack, Typography } from "@mui/material";
 import CardContent from "@mui/material/CardContent";
 import type { Topic } from "~/lib/types";
 import Fab from "@mui/material/Fab";

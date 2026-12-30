@@ -1,6 +1,4 @@
-import List from "@mui/material/List";
-import ListItem from "@mui/material/ListItem";
-import ListItemText from "@mui/material/ListItemText";
+
 import { Link, redirect } from "react-router";
 import type { TopicModerator as TopicModeratorType } from "~/lib/types";
 import { fetchResource } from "~/lib/utils";
@@ -8,7 +6,6 @@ import { store } from "~/store";
 import type { Route } from "./+types/moderating-topics";
 import Card from "@mui/material/Card";
 import CardContent from "@mui/material/CardContent";
-import CardMedia from "@mui/material/CardMedia";
 import Typography from "@mui/material/Typography";
 import CardActionArea from "@mui/material/CardActionArea";
 

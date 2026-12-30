@@ -1,17 +1,10 @@
 import {
   Button,
-  FormControl,
-  IconButton,
-  InputAdornment,
-  InputLabel,
-  OutlinedInput,
   Stack,
   TextField,
 } from "@mui/material";
 import Typography from "@mui/material/Typography";
 import { Form } from "react-router";
-import * as React from "react";
-import { Visibility, VisibilityOff } from "@mui/icons-material";
 import type { Route } from "./+types/change-password";
 import axios from "axios";
 import { fetchResource } from "~/lib/utils";

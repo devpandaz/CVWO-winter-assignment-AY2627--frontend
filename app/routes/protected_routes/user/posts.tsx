@@ -1,6 +1,6 @@
 import type { Route } from "./+types/posts";
 import { fetchResource } from "~/lib/utils";
-import { Box, Card, Typography } from "@mui/material";
+import { Card, Typography } from "@mui/material";
 import type { Post } from "~/lib/types";
 import { PostCardContent } from "~/components/post-and-comments";
 import CardActionArea from "@mui/material/CardActionArea";

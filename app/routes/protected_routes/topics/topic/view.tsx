@@ -2,12 +2,11 @@ import type { Topic } from "~/lib/types";
 import { fetchResource } from "~/lib/utils";
 import type { Route } from "./+types/view";
 import Tab from "@mui/material/Tab";
-import { Button, ButtonGroup, Card, Typography } from "@mui/material";
+import { Card, Typography } from "@mui/material";
 import Tabs from "@mui/material/Tabs";
 import CardContent from "@mui/material/CardContent";
 import CardActions from "@mui/material/CardActions";
-import { Link, NavLink, Outlet } from "react-router";
-import axios from "axios";
+import { Link, Outlet } from "react-router";
 import { checkUserCanModerate } from "./moderators/utils";
 import { topicContext } from "./context";
 

@@ -1,9 +1,7 @@
 import type { Route } from "./+types/new";
-import { API_BASE_URL } from "~/lib/constants";
 import axios from "axios";
 import { topicContext } from "../../../context";
 import { fetchResource } from "~/lib/utils";
-import { redirect } from "react-router";
 
 export async function clientAction({
   params,
