@@ -1,10 +1,12 @@
 import type { Topic } from "~/lib/types";
 import { fetchResource } from "~/lib/utils";
 import type { Route } from "./+types/view";
+import Tab from "@mui/material/Tab";
 import { Button, ButtonGroup, Card, Typography } from "@mui/material";
+import Tabs from "@mui/material/Tabs";
 import CardContent from "@mui/material/CardContent";
 import CardActions from "@mui/material/CardActions";
-import { NavLink, Outlet, } from "react-router";
+import { Link, NavLink, Outlet } from "react-router";
 import axios from "axios";
 import { checkUserCanModerate } from "./moderators/utils";
 import { topicContext } from "./context";
@@ -14,7 +16,10 @@ const setTopicContextMiddleware: Route.ClientMiddlewareFunction = async (
   { context, params },
   next,
 ) => {
-  const topic = await fetchResource<Topic>("get", `/topics/${params.topicName}`);
+  const topic = await fetchResource<Topic>(
+    "get",
+    `/topics/${params.topicName}`,
+  );
   context.set(topicContext, topic as Topic);
 };
 
@@ -34,22 +39,27 @@ export function HydrateFallback() {
   return <div>Loading...</div>;
 }
 
-export async function clientAction({ params }: Route.ClientActionArgs) {
-  try {
-    await fetchResource("post", `/topics/${params.topicName}/toggle-follow`, {});
-  } catch (error) {
-    if (axios.isAxiosError<{ status: string; error: string }>(error)) {
-      return { error: error.response?.data.error };
-    } else {
-      throw error;
-    }
-  }
-}
+// export async function clientAction({ params }: Route.ClientActionArgs) {
+//   try {
+//     await fetchResource(
+//       "post",
+//       `/topics/${params.topicName}/toggle-follow`,
+//       {},
+//     );
+//   } catch (error) {
+//     if (axios.isAxiosError<{ status: string; error: string }>(error)) {
+//       return { error: error.response?.data.error };
+//     } else {
+//       throw error;
+//     }
+//   }
+// }
 
 export default function Topic({
   loaderData: topic,
   params,
   actionData,
+  matches,
 }: Route.ComponentProps) {
   // console.log(topic);
 
@@ -57,14 +67,14 @@ export default function Topic({
 
   const userCanModerate = checkUserCanModerate(topic.moderationsByCurrentUser);
 
+  const currentTab = matches[matches.length - 1]?.pathname;
+
   return (
     <>
-      <Card variant="outlined">
+      <Card variant="outlined" sx={{ mt: 2 }}>
         <CardContent>
-          <Typography variant="h6">
-            {topic.displayName}
-          </Typography>
-          <Typography sx={{ color: 'text.secondary' }}>
+          <Typography variant="h6">{topic.displayName}</Typography>
+          <Typography sx={{ color: "text.secondary" }}>
             {topic.description}
           </Typography>
           {/* {topic.moderationsByCurrentUser === null && (
@@ -77,39 +87,43 @@ export default function Topic({
           )} */}
         </CardContent>
         <CardActions>
-          <ButtonGroup variant="outlined" aria-label="topic navigations">
-            <Button component={NavLink} to={`${basePath}/posts`} size="small">
-              Posts
-            </Button>
+          <Tabs value={currentTab} variant="scrollable" scrollButtons="auto">
+            <Tab
+              label="Posts"
+              value={`${basePath}/posts`}
+              to={`${basePath}/posts`}
+              component={Link}
+            />
             {/* {userCanModerate("Followers") && (
-              <Button
-                component={NavLink}
+              <Tab
+                label="Followers"
+                value={`${basePath}/followers`}
                 to={`${basePath}/followers`}
-                size="small"
-              >
-                Followers
-              </Button>
+                component={Link}
+              />
             )} */}
             {userCanModerate("Everything") && (
               // only "Everything" permission can manage moderators and their permissions
-              <Button
-                component={NavLink}
+              <Tab
+                label="Moderators"
+                value={`${basePath}/moderators`}
                 to={`${basePath}/moderators`}
-                size="small"
-              >
-                Moderators
-              </Button>
+                component={Link}
+              />
             )}
             {userCanModerate("Config") && (
-              <Button component={NavLink} to={`${basePath}/config`} size="small">
-                Configure Topic
-              </Button>
+              <Tab
+                label="Configure Topic"
+                value={`${basePath}/config`}
+                to={`${basePath}/config`}
+                component={Link}
+              />
             )}
-          </ButtonGroup>
+          </Tabs>
         </CardActions>
       </Card>
       {/* <ViewTransition> */}
-        <Outlet />
+      <Outlet />
       {/* </ViewTransition> */}
     </>
   );

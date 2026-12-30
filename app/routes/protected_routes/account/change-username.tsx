@@ -5,6 +5,7 @@ import {
   InputAdornment,
   InputLabel,
   OutlinedInput,
+  Stack,
   TextField,
 } from "@mui/material";
 import Typography from "@mui/material/Typography";
@@ -39,32 +40,44 @@ export async function clientAction({ request }: Route.ClientActionArgs) {
   }
 }
 
-export default function ChangePassword({ actionData }: Route.ComponentProps) {
+export function meta({loaderData}: Route.MetaArgs) {
+  return [
+    { title: `Change username` },
+    {
+      name: "description",
+      content: `Change username`,
+    },
+  ];
+}
+
+export default function ChangeUsername({ actionData }: Route.ComponentProps) {
   const currentUser = useAppSelector((state) => state.user);
   return (
     <>
       <h1>Change Username</h1>
       <Form method="post">
-        <TextField
-          id="outlined-basic"
-          label="Username"
-          variant="outlined"
-          name="newUsername"
-          defaultValue={currentUser?.username}
-        />
-        <Button variant="contained" type="submit">
-          Change Username
-        </Button>
-        {actionData?.error && (
-          <Typography variant="subtitle1" sx={{ color: "red" }}>
-            {actionData.error}
-          </Typography>
-        )}
-        {actionData?.success && (
-          <Typography variant="subtitle1" sx={{ color: "green" }}>
-            Your username has been changed.
-          </Typography>
-        )}
+        <Stack spacing={2}>
+          <TextField
+            id="outlined-basic"
+            label="Username"
+            variant="outlined"
+            name="newUsername"
+            defaultValue={currentUser?.username}
+          />
+          <Button variant="contained" type="submit">
+            Change Username
+          </Button>
+          {actionData?.error && (
+            <Typography variant="subtitle1" sx={{ color: "red" }}>
+              {actionData.error}
+            </Typography>
+          )}
+          {actionData?.success && (
+            <Typography variant="subtitle1" sx={{ color: "green" }}>
+              Your username has been changed.
+            </Typography>
+          )}
+        </Stack>
       </Form>
     </>
   );

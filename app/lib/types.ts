@@ -1,5 +1,5 @@
 export interface User {
-    ID: number, 
+    ID: number,
     name: string
     email: string
 }
@@ -20,6 +20,7 @@ export interface Topic {
 
     moderationsByCurrentUser: Permission[] | null
 }
+
 export interface Post {
     ID: number;
     CreatedAt: Date;
@@ -37,7 +38,6 @@ export interface Post {
 
     upvotedByCurrentUser: boolean | null // true for up, false for down, or nil for neither (didnt vote)
 }
-
 
 export interface Comment {
     ID: number;
@@ -64,6 +64,7 @@ export interface TopicModerator {
     user: User
     permissions: Permission[]
 }
+
 export interface Permission {
     // name: "Everything" | "Followers" | "Config" | "Posts & Comments";
     name: "Everything" | "Config" | "Posts & Comments";

@@ -1,21 +1,23 @@
 import type { Comment, Post, Topic } from "~/lib/types";
-import { useAppSelector, } from "~/hooks";
+import { useAppSelector } from "~/hooks";
 import ThumbUpOffAltIcon from "@mui/icons-material/ThumbUpOffAlt";
 import ThumbDownOffAltIcon from "@mui/icons-material/ThumbDownOffAlt";
 import CardActionArea from "@mui/material/CardActionArea";
 import ThumbUpIcon from "@mui/icons-material/ThumbUp";
 import ThumbDownIcon from "@mui/icons-material/ThumbDown";
 import IconButton from "@mui/material/IconButton";
-import {
-  Box,
-  Button,
-  Card,
-  Typography,
-} from "@mui/material";
+import { Box, Button, Card, Stack, Typography } from "@mui/material";
 import CardContent from "@mui/material/CardContent";
 import CardActions from "@mui/material/CardActions";
-import React, { useEffect, useRef, } from "react";
-import { Link, NavLink, useFetcher, useLocation } from "react-router";
+import React, { useEffect, useRef } from "react";
+import Paper from "@mui/material/Paper";
+import {
+  Link,
+  NavLink,
+  useFetcher,
+  useLocation,
+  useNavigate,
+} from "react-router";
 import { checkUserCanModerate } from "../routes/protected_routes/topics/topic/moderators/utils";
 // Adds support for English language.
 import "react-time-ago/locale/en";
@@ -26,10 +28,10 @@ import WysiwygEditor from "~/components/wysiwyg/editor";
 import type { SnackbarCloseReason } from "@mui/material/Snackbar";
 import Snackbar from "@mui/material/Snackbar";
 
-export function PostCard({
+export function PostCardContent({
   post,
   topic,
-  detailed = true,
+  detailed: individualPostView = true,
   inView,
 }: {
   post: Post;
@@ -56,17 +58,26 @@ export function PostCard({
 
   const postMetadata = (
     <>
-      {" "}
       <Typography sx={{ color: "text.secondary", fontSize: 14 }}>
         {postIsDeleted ? (
           // post was deleted
           "[deleted]"
         ) : inView == "topic" ? (
           // in topic view, we show user name who posted
-          <Link to={`/user/${post.user.name}/posts`}>{post.user.name}</Link>
+          <Link
+            to={`/user/${post.user.name}/posts`}
+            onClick={(e) => e.stopPropagation()}
+          >
+            {post.user.name}
+          </Link>
         ) : (
           // in profile view, we show topic name where the post belongs
-          <Link to={`/topics/${topic.name}/posts`}>{topic.name}</Link>
+          <Link
+            to={`/topics/${topic.name}/posts`}
+            onClick={(e) => e.stopPropagation()}
+          >
+            {topic.name}
+          </Link>
         )}
         {bull}
         <ReactTimeAgo date={post.CreatedAt} locale="en" />
@@ -91,37 +102,27 @@ export function PostCard({
     setCopiedPostURLSnackbarOpen(false);
   };
 
-  const location = useLocation()
+  const location = useLocation();
 
   return (
-    <Card variant="outlined">
+    <>
       <CardContent>
-        {detailed ? (
-          <>
-            {postMetadata}
-            {!postIsDeleted && post.body != "<p></p>" && (
-              // only show post body if not [deleted] and not empty (<p></p>)
-              <RichTextReadOnly
-                content={post.body}
-                extensions={extensions}
-                sx={{ border: "1px solid black" }}
-              />
-            )}
-          </>
-        ) : (
-          <CardActionArea
-            component={Link}
-            to={`/topics/${topic.name}/posts/${post.ID}`}
-          >
-            {postMetadata}
-          </CardActionArea>
-        )}
+        <Stack spacing={1}>
+          {postMetadata}
+          {individualPostView && !postIsDeleted && post.body != "<p></p>" && (
+            // only show post body if not [deleted] and not empty (<p></p>)
+            <Paper sx={{ p: 2 }}>
+              <RichTextReadOnly content={post.body} extensions={extensions} />
+            </Paper>
+          )}
+        </Stack>
       </CardContent>
       <CardActions>
         <IconButton
           aria-label="upvote"
           disabled={postIsDeleted}
-          onClick={() => {
+          onClick={(e) => {
+            e.stopPropagation();
             fetcher.submit(
               {},
               {
@@ -138,11 +139,12 @@ export function PostCard({
             <ThumbUpIcon />
           )}
         </IconButton>
-        {post.upvotes}
+        <Typography variant="body1">{post.upvotes}</Typography>
         <IconButton
           aria-label="downvote"
           disabled={postIsDeleted}
-          onClick={() => {
+          onClick={(e) => {
+            e.stopPropagation();
             fetcher.submit(
               {},
               {
@@ -162,17 +164,24 @@ export function PostCard({
 
         {!postIsDeleted && post.user.name == currentUser?.username && (
           // only owner of post can edit post, NOT EVEN moderator
-          <Button component={NavLink} to={`${basePath}/edit`} size="small">
+          <Button
+            component={NavLink}
+            to={`${basePath}/edit`}
+            size="small"
+            onClick={(e) => e.stopPropagation()}
+          >
             Edit
           </Button>
         )}
+
         {!postIsDeleted &&
           (post.user.name == currentUser?.username ||
             userCanModerate("Posts & Comments")) && (
             // owner of post can delete post, AND also moderator with "Posts & Comments" permission
             <Button
               size="small"
-              onClick={() => {
+              onClick={(e) => {
+                e.stopPropagation();
                 fetcher.submit(
                   { fromPath: location.pathname },
                   {
@@ -185,9 +194,11 @@ export function PostCard({
               Delete
             </Button>
           )}
+
         <Button
           size="small"
-          onClick={async () => {
+          onClick={async (e) => {
+            e.stopPropagation();
             await navigator.clipboard.writeText(
               `${window.location.origin}/topics/${topic.name}/posts/${post.ID}`,
             );
@@ -197,13 +208,14 @@ export function PostCard({
           Share
         </Button>
         <Snackbar
+          anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
           open={copiedPostURLSnackbarOpen}
           autoHideDuration={5000}
           onClose={handleCloseCopiedPostURLSnackbar}
           message="Copied Post URL to clipboard."
         />
       </CardActions>
-    </Card>
+    </>
   );
 }
 
@@ -257,7 +269,10 @@ export function CommentCard({
             {inView == "post" ? (
               // in post view, we show user name who commented
               <>
-                <Link to={`/user/${comment.user.name}/posts`}>
+                <Link
+                  to={`/user/${comment.user.name}/posts`}
+                  onClick={(e) => e.stopPropagation()}
+                >
                   {comment.user.name}
                 </Link>
                 {comment.user.ID == post.userID && (
@@ -271,9 +286,17 @@ export function CommentCard({
             ) : (
               // in profile view, we show topic name and post title where the comment belongs
               <>
-                <Link to={`/topics/${topic.name}`}>{topic.name}</Link>
+                <Link
+                  to={`/topics/${topic.name}/posts`}
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  {topic.name}
+                </Link>
                 {bull}
-                <Link to={`/topics/${topic.name}/posts/${post.ID}`}>
+                <Link
+                  to={`/topics/${topic.name}/posts/${post.ID}`}
+                  onClick={(e) => e.stopPropagation()}
+                >
                   {post.title}
                 </Link>
               </>
@@ -342,12 +365,14 @@ export function CommentCard({
   }
 
   useEffect(() => {
-    ref.current?.scrollIntoView({
-      behavior: "smooth",
-      block: "nearest",
-      inline: "center",
-    });
-    rteRef.current?.editor?.commands.focus("end");
+    if (editing) {
+      ref.current?.scrollIntoView({
+        behavior: "smooth",
+        block: "nearest",
+        inline: "center",
+      });
+      rteRef.current?.editor?.commands.focus("end");
+    }
   }, [editing]);
 
   const ref = useRef<HTMLDivElement>(null);
@@ -358,6 +383,173 @@ export function CommentCard({
     }
   }
 
+  const navigate = useNavigate();
+
+  const cardContent = (
+    <>
+      <CardContent>
+        {commentMetadata}
+        {editing ? (
+          <Stack spacing={1} sx={{ mt: 1 }}>
+            <WysiwygEditor
+              rteRef={rteRef}
+              placeholder=""
+              initialContent={comment.body}
+            />
+            <Stack direction="row" spacing={2}>
+              <Button
+                onClick={() => {
+                  setEditing(false);
+                }}
+                style={{ marginLeft: "auto" }}
+              >
+                Cancel
+              </Button>
+              <Button variant="contained" onClick={onSaveEdits}>
+                Save Edits
+              </Button>
+            </Stack>
+            {fetcher.data?.error && (
+              <Typography variant="subtitle1" sx={{ color: "red" }}>
+                {fetcher.data?.error}
+              </Typography>
+            )}
+          </Stack>
+        ) : (
+          <RichTextReadOnly
+            content={commentIsDeleted ? "<p>[deleted]</p>" : comment.body}
+            extensions={extensions}
+          />
+        )}
+      </CardContent>
+      <CardActions>
+        <IconButton
+          aria-label="upvote"
+          disabled={commentIsDeleted}
+          onClick={(e) => {
+            e.stopPropagation();
+            fetcher.submit(
+              {},
+              {
+                action: `${basePath}/${comment.upvotedByCurrentUser === null || comment.upvotedByCurrentUser === false ? "upvote" : "remove-upvote"}`,
+                method: "post",
+              },
+            );
+          }}
+        >
+          {comment.upvotedByCurrentUser === null ||
+          comment.upvotedByCurrentUser === false ? (
+            <ThumbUpOffAltIcon />
+          ) : (
+            <ThumbUpIcon />
+          )}
+        </IconButton>
+        <Typography variant="body1">{comment.upvotes}</Typography>
+        <IconButton
+          aria-label="downvote"
+          disabled={commentIsDeleted}
+          onClick={(e) => {
+            e.stopPropagation();
+            fetcher.submit(
+              {},
+              {
+                action: `${basePath}/${comment.upvotedByCurrentUser === null || comment.upvotedByCurrentUser === true ? "downvote" : "remove-downvote"}`,
+                method: "post",
+              },
+            );
+          }}
+        >
+          {comment.upvotedByCurrentUser === null ||
+          comment.upvotedByCurrentUser === true ? (
+            <ThumbDownOffAltIcon />
+          ) : (
+            <ThumbDownIcon />
+          )}
+        </IconButton>
+
+        {inView == "post" ? (
+          !commentIsDeleted &&
+          comment.user.name == currentUser?.username && (
+            // only owner of comment can edit comment, NOT EVEN moderator
+            <Button size="small" onClick={triggerEdit} disabled={editing}>
+              Edit
+            </Button>
+          )
+        ) : (
+          // in profile view, take user back to post view to edit this comment there
+          <Button
+            component={Link}
+            to={`${window.location.origin}/topics/${topic.name}/posts/${post.ID}?editCommentID=${comment.ID}`}
+            size="small"
+            onClick={(e) => e.stopPropagation()}
+          >
+            Edit
+          </Button>
+        )}
+        {!commentIsDeleted &&
+          (comment.user.name == currentUser?.username ||
+            userCanModerate("Posts & Comments")) && (
+            // owner of comment can delete comment, AND also moderator with "Posts & Comments" permission
+            <Button
+              size="small"
+              onClick={(e) => {
+                e.stopPropagation();
+                fetcher.submit(
+                  {},
+                  {
+                    action: `${basePath}/delete`,
+                    method: "post",
+                  },
+                );
+              }}
+            >
+              Delete
+            </Button>
+          )}
+
+        {inView == "post" ? (
+          <Button
+            size="small"
+            disabled={commentIsDeleted}
+            onClick={triggerReply}
+          >
+            Reply
+          </Button>
+        ) : (
+          // in profile view, take user back to post view to reply to this comment there
+          <Button
+            component={Link}
+            to={`${window.location.origin}/topics/${topic.name}/posts/${post.ID}?replyCommentID=${comment.ID}`}
+            size="small"
+            onClick={(e) => e.stopPropagation()}
+          >
+            Reply
+          </Button>
+        )}
+
+        <Button
+          size="small"
+          onClick={async (e) => {
+            e.stopPropagation();
+            await navigator.clipboard.writeText(
+              `${window.location.origin}/topics/${topic.name}/posts/${post.ID}?viewCommentID=${comment.ID}`,
+            );
+            setCopiedCommentURLSnackbarOpen(true);
+          }}
+        >
+          Share
+        </Button>
+        <Snackbar
+          anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
+          open={copiedCommentURLSnackbarOpen}
+          autoHideDuration={5000}
+          onClose={handleCloseCopiedCommentURLSnackbar}
+          message="Copied Comment URL to clipboard."
+        />
+      </CardActions>
+    </>
+  );
+
   return (
     <div ref={ref}>
       <Card
@@ -366,174 +558,23 @@ export function CommentCard({
           marginLeft,
         }}
       >
-        <CardContent>
-          {inView == "post" ? (
-            // in post view
-            <>
-              {commentMetadata}
-              {editing ? (
-                <>
-                  <WysiwygEditor
-                    rteRef={rteRef}
-                    placeholder=""
-                    initialContent={comment.body}
-                  />
-                  <Button
-                    onClick={() => {
-                      setEditing(false);
-                    }}
-                  >
-                    Cancel
-                  </Button>
-                  <Button variant="contained" onClick={onSaveEdits}>
-                    Save Edits
-                  </Button>
-                  {fetcher.data?.error && (
-                    <p style={{ color: "red" }}>{fetcher.data.error}</p>
-                  )}
-                </>
-              ) : (
-                <RichTextReadOnly
-                  content={commentIsDeleted ? "<p>[deleted]</p>" : comment.body}
-                  extensions={extensions}
-                />
-              )}
-            </>
-          ) : (
-            // in profile view, clicking on the comment card links to the where the comment is in the post view
-            <CardActionArea
-              component={Link}
-              to={`/topics/${topic.name}/posts/${post.ID}?viewCommentID=${comment.ID}`}
-            >
-              {commentMetadata}
-              <RichTextReadOnly
-                content={commentIsDeleted ? "<p>[deleted]</p>" : comment.body}
-                extensions={extensions}
-              />
-            </CardActionArea>
-          )}
-        </CardContent>
-        <CardActions>
-          <IconButton
-            aria-label="upvote"
-            disabled={commentIsDeleted}
+        {inView == "profile" ? (
+          // in profile view, clicking on this comment card take user to where the comment is in the post view
+          <CardActionArea
+            // component={Link}
+            // to={`/topics/${topic.name}/posts/${post.ID}?viewCommentID=${comment.ID}`}
             onClick={() => {
-              console.log(
-                `${comment.upvotedByCurrentUser === null || comment.upvotedByCurrentUser === false ? "upvote" : "remove-upvote"}`,
-              );
-              fetcher.submit(
-                {},
-                {
-                  action: `${basePath}/${comment.upvotedByCurrentUser === null || comment.upvotedByCurrentUser === false ? "upvote" : "remove-upvote"}`,
-                  method: "post",
-                },
+              navigate(
+                `/topics/${topic.name}/posts/${post.ID}?viewCommentID=${comment.ID}`,
               );
             }}
           >
-            {comment.upvotedByCurrentUser === null ||
-            comment.upvotedByCurrentUser === false ? (
-              <ThumbUpOffAltIcon />
-            ) : (
-              <ThumbUpIcon />
-            )}
-          </IconButton>
-          {comment.upvotes}
-          <IconButton
-            aria-label="downvote"
-            disabled={commentIsDeleted}
-            onClick={() => {
-              fetcher.submit(
-                {},
-                {
-                  action: `${basePath}/${comment.upvotedByCurrentUser === null || comment.upvotedByCurrentUser === true ? "downvote" : "remove-downvote"}`,
-                  method: "post",
-                },
-              );
-            }}
-          >
-            {comment.upvotedByCurrentUser === null ||
-            comment.upvotedByCurrentUser === true ? (
-              <ThumbDownOffAltIcon />
-            ) : (
-              <ThumbDownIcon />
-            )}
-          </IconButton>
-
-          {inView == "post" ? (
-            !commentIsDeleted &&
-            comment.user.name == currentUser?.username && (
-              // only owner of comment can edit comment, NOT EVEN moderator
-              <Button size="small" onClick={triggerEdit}>
-                Edit
-              </Button>
-            )
-          ) : (
-            // in profile view, take user back to post view to edit this comment there
-            <Button
-              component={Link}
-              to={`${window.location.origin}/topics/${topic.name}/posts/${post.ID}?editCommentID=${comment.ID}`}
-              size="small"
-            >
-              Edit
-            </Button>
-          )}
-          {!commentIsDeleted &&
-            (comment.user.name == currentUser?.username ||
-              userCanModerate("Posts & Comments")) && (
-              // owner of comment can delete comment, AND also moderator with "Posts & Comments" permission
-              <Button
-                size="small"
-                onClick={() => {
-                  fetcher.submit(
-                    {},
-                    {
-                      action: `${basePath}/delete`,
-                      method: "post",
-                    },
-                  );
-                }}
-              >
-                Delete
-              </Button>
-            )}
-
-          {inView == "post" ? (
-            <Button
-              size="small"
-              disabled={commentIsDeleted}
-              onClick={triggerReply}
-            >
-              Reply
-            </Button>
-          ) : (
-            // in profile view, take user back to post view to reply to this comment there
-            <Button
-              component={Link}
-              to={`${window.location.origin}/topics/${topic.name}/posts/${post.ID}?replyCommentID=${comment.ID}`}
-              size="small"
-            >
-              Reply
-            </Button>
-          )}
-
-          <Button
-            size="small"
-            onClick={async () => {
-              await navigator.clipboard.writeText(
-                `${window.location.origin}/topics/${topic.name}/posts/${post.ID}?viewCommentID=${comment.ID}`,
-              );
-              setCopiedCommentURLSnackbarOpen(true);
-            }}
-          >
-            Share
-          </Button>
-          <Snackbar
-            open={copiedCommentURLSnackbarOpen}
-            autoHideDuration={5000}
-            onClose={handleCloseCopiedCommentURLSnackbar}
-            message="Copied Comment URL to clipboard."
-          />
-        </CardActions>
+            {cardContent}
+          </CardActionArea>
+        ) : (
+          // in post view, simply render card content
+          cardContent
+        )}
       </Card>
       {replying && (
         <NewComment
@@ -547,6 +588,7 @@ export function CommentCard({
         comment.replies.map((r) => (
           // recursively displays replies
           <CommentCard
+            key={r.ID}
             topic={topic}
             post={post}
             comment={r}
@@ -619,7 +661,7 @@ export function NewComment({
   const ref = useRef<HTMLElement>(null);
 
   return (
-    <Box component="main" sx={{ maxWidth: 1207, marginLeft }} ref={ref}>
+    <Box ref={ref} sx={{ marginLeft, mb: 2 }}>
       <WysiwygEditor
         rteRef={rteRef}
         placeholder={
@@ -628,18 +670,23 @@ export function NewComment({
             : `Reply to ${parentComment.user.name}`
         }
       />
-      <Button
-        onClick={() => {
-          setReplying(false);
-        }}
-      >
-        Cancel
-      </Button>
-      <Button variant="contained" onClick={onComment}>
-        Comment
-      </Button>
+      <Stack direction="row" spacing={2}>
+        <Button
+          onClick={() => {
+            setReplying(false);
+          }}
+          style={{ marginLeft: "auto" }}
+        >
+          Cancel
+        </Button>
+        <Button variant="contained" onClick={onComment}>
+          Comment
+        </Button>
+      </Stack>
       {fetcher.data?.error && (
-        <p style={{ color: "red" }}>{fetcher.data.error}</p>
+        <Typography variant="subtitle1" sx={{ color: "red" }}>
+          {fetcher.data?.error}
+        </Typography>
       )}
     </Box>
   );

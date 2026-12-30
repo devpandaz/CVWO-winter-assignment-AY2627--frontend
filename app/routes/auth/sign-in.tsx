@@ -111,9 +111,11 @@ export default function SignIn({ actionData }: Route.ComponentProps) {
           <Button variant="contained" type="submit">
             Submit
           </Button>
-          <Typography variant="subtitle1" sx={{ color: "red" }}>
-            {actionData && actionData.error}
-          </Typography>
+          {actionData?.error && (
+            <Typography variant="subtitle1" sx={{ color: "red" }}>
+              {actionData.error}
+            </Typography>
+          )}
         </Stack>
       </Form>
       {/* <Link to={`/auth/forgot-password`}>Forgot Password</Link> */}

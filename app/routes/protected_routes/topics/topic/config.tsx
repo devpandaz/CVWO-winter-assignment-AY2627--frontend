@@ -4,7 +4,7 @@ import type { Route } from "./+types/config";
 import Button from "@mui/material/Button";
 import TextField from "@mui/material/TextField";
 import { topicContext } from "./context";
-import { Stack } from "@mui/material";
+import { Box, Stack } from "@mui/material";
 import Accordion from "@mui/material/Accordion";
 import AccordionSummary from "@mui/material/AccordionSummary";
 import AccordionDetails from "@mui/material/AccordionDetails";
@@ -27,6 +27,20 @@ export async function clientLoader({
     return redirect("/topics");
   }
   return topic;
+}
+
+export function meta({loaderData}: Route.MetaArgs) {
+  if (!loaderData) return
+
+  const topic = loaderData
+
+  return [
+    { title: `Configure - ${topic.displayName}` },
+    {
+      name: "description",
+      content: `Configure - ${topic.displayName}`,
+    },
+  ];
 }
 
 export default function ConfigureTopic({
@@ -64,7 +78,7 @@ export default function ConfigureTopic({
     handleCloseAlertDialog();
   }
 
-  const [topicNameForConfirmation, setTopicNameForConfirmation] =
+  const [topicNameForDeleteConfirmation, setTopicNameForConfirmation] =
     React.useState("");
 
   let fetcher1 = useFetcher<typeof editAction>();
@@ -73,8 +87,7 @@ export default function ConfigureTopic({
   const userCanModerate = checkUserCanModerate(topic.moderationsByCurrentUser);
 
   return (
-    <>
-      <h1>Configure Topic</h1>
+    <Box sx={{ mt: 2 }}>
       <Accordion
         expanded={expanded === "panel1"}
         onChange={handleChangePanel("panel1")}
@@ -106,7 +119,8 @@ export default function ConfigureTopic({
                 variant="outlined"
                 name="description"
                 multiline
-                rows={4}
+                // rows={4}
+                maxRows={7}
                 defaultValue={topic.description}
               />
               <Button variant="contained" type="submit">
@@ -115,7 +129,7 @@ export default function ConfigureTopic({
               {fetcher1.data &&
                 (fetcher1.data.success ? (
                   <p style={{ color: "green" }}>
-                    Topic look and feel updated successfully.
+                    Topic look and feel updated successfully
                   </p>
                 ) : (
                   <p style={{ color: "red" }}>{fetcher1.data.error}</p>
@@ -180,7 +194,7 @@ export default function ConfigureTopic({
                   label={`Type ${topic.name} for confirmation`}
                   variant="outlined"
                   required
-                  value={topicNameForConfirmation}
+                  value={topicNameForDeleteConfirmation}
                   onChange={(e) => {
                     setTopicNameForConfirmation(e.target.value);
                   }}
@@ -192,7 +206,7 @@ export default function ConfigureTopic({
                 </Button>
                 <Button
                   onClick={handleDeleteTopic}
-                  disabled={topicNameForConfirmation != topic.name}
+                  disabled={topicNameForDeleteConfirmation != topic.name}
                   sx={{ color: "red" }}
                 >
                   Delete
@@ -202,6 +216,6 @@ export default function ConfigureTopic({
           </AccordionDetails>
         </Accordion>
       )}
-    </>
+    </Box>
   );
 }

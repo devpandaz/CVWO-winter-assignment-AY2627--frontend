@@ -45,7 +45,7 @@ export default function Profile({
 
   const basePath = `/user/${params.username}`;
 
-  console.log(matches);
+  // console.log(matches);
   const currentTab = matches[matches.length - 1]?.pathname;
 
   const currentUser = useAppSelector((state) => state.user);
@@ -56,15 +56,9 @@ export default function Profile({
 
   return (
     <>
-      <Card variant="outlined">
+      <Card variant="outlined" sx={{mt: 2}}>
         <CardContent>
           <Typography variant="h6">Username: {user.name}{isOwnProfile && " (you)"}</Typography>
-          {isOwnProfile && (
-            // email is private information
-            <Typography sx={{ color: "text.secondary" }}>
-              Email: {user.email}
-            </Typography>
-          )}
         </CardContent>
         <CardActions>
           <Tabs value={currentTab} variant="scrollable" scrollButtons="auto">

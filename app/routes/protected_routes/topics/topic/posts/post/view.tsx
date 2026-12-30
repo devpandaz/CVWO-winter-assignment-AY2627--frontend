@@ -1,18 +1,17 @@
-import React, { useEffect } from "react";
-import type { Comment, Post, } from "~/lib/types";
+import React, { useEffect, useRef } from "react";
+import Typography from "@mui/material/Typography";
+import type { Comment, Post } from "~/lib/types";
 import { fetchResource } from "~/lib/utils";
 import type { Route } from "./+types/view";
-import { Button, } from "@mui/material";
-import {
-  useSearchParams,
-} from "react-router";
+import { Box, Button, Card, Stack } from "@mui/material";
+import { useSearchParams } from "react-router";
 import { topicContext } from "../../context";
 // Adds support for English language.
 import "react-time-ago/locale/en";
 import {
   CommentCard,
   NewComment,
-  PostCard,
+  PostCardContent,
 } from "../../../../../../components/post-and-comments";
 
 type ListCommentsResult = { count: number; comments: Comment[] };
@@ -41,7 +40,21 @@ export function HydrateFallback() {
   return <div>Loading...</div>;
 }
 
-export default function ViewPost({
+export function meta({ loaderData }: Route.MetaArgs) {
+  if (!loaderData) return;
+
+  const { post, topic } = loaderData;
+
+  return [
+    { title: `${post.title} - ${topic.displayName}` },
+    {
+      name: "description",
+      content: `${post.title} - ${topic.displayName}`,
+    },
+  ];
+}
+
+export default function Post({
   loaderData,
   params,
   actionData,
@@ -72,7 +85,7 @@ export default function ViewPost({
 
   useEffect(() => {
     if (focusCommentRef.current) {
-      console.log(focusCommentRef.current);
+      // console.log(focusCommentRef.current);
       (
         focusCommentRef.current?.divRef.current
           ?.firstElementChild as HTMLDivElement
@@ -100,32 +113,43 @@ export default function ViewPost({
   }, []);
 
   return (
-    <>
-      <PostCard post={post} topic={topic} inView="topic" />
-      <Button
-        size="small"
-        onClick={() => {
-          setReplying(true);
-        }}
-      >
-        Join the conversation
-      </Button>
-      {replying && <NewComment setReplying={setReplying} post={post} />}
-      <p>
-        {listCommentsResult.count == 0
-          ? "No comments yet."
-          : `${listCommentsResult.count} comments`}
-      </p>
-      {listCommentsResult.comments.map((comment) => (
-        <CommentCard
-          focusCommentRef={focusCommentRef}
-          focusCommentID={focusCommentID}
-          post={post}
-          topic={topic}
-          comment={comment}
-          inView="post"
-        />
-      ))}
-    </>
+    <Stack spacing={2} sx={{ mb: 2 }}>
+      <Card variant="outlined">
+        <PostCardContent post={post} topic={topic} inView="topic" />
+      </Card>
+      <Box>
+        {!replying ? (
+          <Button
+            variant="contained"
+            onClick={() => {
+              setReplying(true);
+            }}
+            // sx={{width: "100%"}}
+          >
+            Join the conversation
+          </Button>
+        ) : (
+          <NewComment setReplying={setReplying} post={post} />
+        )}
+      </Box>
+      <Box>
+        <Typography variant="subtitle1" gutterBottom>
+          {listCommentsResult.count == 0
+            ? "No comments yet."
+            : `${listCommentsResult.count} comments`}
+        </Typography>
+        {listCommentsResult.comments.map((comment) => (
+          <CommentCard
+            key={comment.ID}
+            focusCommentRef={focusCommentRef}
+            focusCommentID={focusCommentID}
+            post={post}
+            topic={topic}
+            comment={comment}
+            inView="post"
+          />
+        ))}
+      </Box>
+    </Stack>
   );
 }

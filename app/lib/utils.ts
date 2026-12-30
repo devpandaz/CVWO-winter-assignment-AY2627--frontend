@@ -63,7 +63,7 @@ export async function fetchResource<T>(method: "get" | "post", uri: string, post
                             // and update Redux state for access token
                             store.dispatch(updateAccessToken(await refreshAccessToken()));
 
-                            console.log("refreshed access token");
+                            // refreshed access token
                             // and then try the request again
                             const response: AxiosResponse<T> = await (method == "get" ? getResource() : postResource());
 

@@ -1,14 +1,14 @@
-
 import Box from "@mui/material/Box";
+import Typography from "@mui/material/Typography";
 import Button from "@mui/material/Button";
 import React from "react";
 import type { Route } from "./+types/new";
 import WysiwygEditor from "../../../../../components/wysiwyg/editor";
 import axios from "axios";
 import { topicContext } from "../context";
-import type { Post, } from "~/lib/types";
+import type { Post } from "~/lib/types";
 import { redirect, useFetcher } from "react-router";
-import { TextField } from "@mui/material";
+import { Stack, TextField } from "@mui/material";
 import { fetchResource } from "~/lib/utils";
 import type { RichTextEditorRef } from "mui-tiptap";
 
@@ -24,15 +24,15 @@ export async function clientAction({
   const topic = context.get(topicContext);
 
   try {
-    const post = await fetchResource<Post>(
+    const post = (await fetchResource<Post>(
       "post",
       `/topics/${topic.name}/posts/new`,
       {
         title: postTitle,
         body: postBody,
       },
-    ) as Post;
-    return redirect(`/topics/${topic.name}/posts/${post.ID}`)
+    )) as Post;
+    return redirect(`/topics/${topic.name}/posts/${post.ID}`);
   } catch (error) {
     if (axios.isAxiosError<{ status: string; error: string }>(error)) {
       return { error: error.response?.data.error };
@@ -49,13 +49,27 @@ export async function clientLoader({
   return context.get(topicContext);
 }
 
+export function meta({loaderData}: Route.MetaArgs) {
+  if (!loaderData) return
+
+  const topic = loaderData;
+
+  return [
+    { title: `New Post - ${topic.displayName}` },
+    {
+      name: "description",
+      content: `New Post - ${topic.displayName}`,
+    },
+  ];
+}
+
 export default function NewPost({
   params,
   loaderData: topic,
 }: Route.ComponentProps) {
-      const rteRef = React.useRef<RichTextEditorRef>(null);
+  const rteRef = React.useRef<RichTextEditorRef>(null);
 
-  let fetcher = useFetcher();
+  let fetcher = useFetcher<typeof clientAction>();
 
   const [postTitle, setPostTitle] = React.useState("");
 
@@ -66,24 +80,33 @@ export default function NewPost({
     );
   }
   return (
-    <Box component="main" sx={{ p: 3, maxWidth: 1207, margin: "0 auto" }}>
-      <p>New Post</p>
-      <TextField
-        id="outlined-basic"
-        label="Title"
-        variant="outlined"
-        name="postTitle"
-        required
-        value={postTitle}
-        onChange={(e) => setPostTitle(e.target.value)}
-      />
-        <WysiwygEditor rteRef={rteRef} placeholder="Add your post body here..." />
-      <Button variant="contained" onClick={onPost} disabled={postTitle == ""}>
-        Post
-      </Button>
-      {fetcher.data?.error && (
-        <p style={{ color: "red" }}>{fetcher.data.error}</p>
-      )}
+    <Box sx={{ mt: 2 }}>
+      <Typography variant="h5" gutterBottom>
+        New Post
+      </Typography>
+      <Stack spacing={2}>
+        <TextField
+          id="outlined-basic"
+          label="Title"
+          variant="outlined"
+          name="postTitle"
+          required
+          value={postTitle}
+          onChange={(e) => setPostTitle(e.target.value)}
+        />
+        <WysiwygEditor
+          rteRef={rteRef}
+          placeholder="Add your post body here..."
+        />
+        <Button variant="contained" onClick={onPost} disabled={postTitle == ""}>
+          Post
+        </Button>
+        {fetcher.data?.error && (
+          <Typography variant="subtitle1" sx={{ color: "red" }}>
+            {fetcher.data?.error}
+          </Typography>
+        )}
+      </Stack>
     </Box>
   );
 }

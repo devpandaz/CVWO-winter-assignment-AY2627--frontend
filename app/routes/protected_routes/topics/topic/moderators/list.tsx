@@ -1,16 +1,11 @@
 import TextField from "@mui/material/TextField";
 import Fab from "@mui/material/Fab";
 import AddIcon from "@mui/icons-material/Add";
-import type {
-  TopicModerator as ModeratorType,
-} from "~/lib/types";
+import type { TopicModerator as ModeratorType } from "~/lib/types";
 import { fetchResource } from "~/lib/utils";
 import type { Route } from "./+types/list";
-import { Button, } from "@mui/material";
-import {
-  redirect,
-  useFetcher,
-} from "react-router";
+import { Box, Button, Stack } from "@mui/material";
+import { redirect, useFetcher } from "react-router";
 import axios from "axios";
 import * as React from "react";
 import List from "@mui/material/List";
@@ -22,7 +17,10 @@ import DialogActions from "@mui/material/DialogActions";
 import DialogContent from "@mui/material/DialogContent";
 import DialogTitle from "@mui/material/DialogTitle";
 import { topicContext } from "../context";
-import { TopicModerator, ModeratorPermissionsCheckboxes } from "../../../../../components/moderator";
+import {
+  TopicModerator,
+  ModeratorPermissionsCheckboxes,
+} from "../../../../../components/moderator";
 
 export async function clientLoader({
   params,
@@ -80,6 +78,20 @@ export function HydrateFallback() {
   return <div>Loading...</div>;
 }
 
+export function meta({ loaderData }: Route.MetaArgs) {
+  if (!loaderData) return;
+
+  const { topic } = loaderData;
+
+  return [
+    { title: `Moderators - ${topic.displayName}` },
+    {
+      name: "description",
+      content: `Moderators - ${topic.displayName}`,
+    },
+  ];
+}
+
 export default function TopicModerators({
   params,
   loaderData,
@@ -115,15 +127,18 @@ export default function TopicModerators({
       .length == 1;
 
   return (
-    <Grid
-      size={{
-        xs: 12,
-        md: 6,
-      }}
-    >
-      <Typography sx={{ mt: 4, mb: 2 }} variant="h6" component="div">
-        Moderators
-      </Typography>
+    <>
+      <List>
+        {moderators.map((moderator, i) => (
+          <TopicModerator
+            key={i}
+            topicName={params.topicName}
+            moderator={moderator}
+            onlyOneEverythingModeratorLeft={onlyOneEverythingModeratorLeft}
+          />
+        ))}
+      </List>
+
       {userCanModerate("Everything") && (
         <>
           <Dialog open={open} onClose={handleClose}>
@@ -136,18 +151,20 @@ export default function TopicModerators({
                 action={`/topics/${topic.name}/moderators/new`}
                 method="post"
               >
-                <TextField
-                  id="outlined-basic"
-                  label="Moderator Username"
-                  variant="outlined"
-                  name="username"
-                />
-                <ModeratorPermissionsCheckboxes
-                  initialCheckedPermissions={[]}
-                />
-                {fetcher.data?.error && (
-                  <p style={{ color: "red" }}>{fetcher.data.error}</p>
-                )}
+                <Stack spacing={2}>
+                  <TextField
+                    id="outlined-basic"
+                    label="Moderator Username"
+                    variant="outlined"
+                    name="username"
+                  />
+                  <ModeratorPermissionsCheckboxes
+                    initialCheckedPermissions={[]}
+                  />
+                  {fetcher.data?.error && (
+                    <p style={{ color: "red" }}>{fetcher.data.error}</p>
+                  )}
+                </Stack>
               </fetcher.Form>
             </DialogContent>
             <DialogActions>
@@ -162,21 +179,13 @@ export default function TopicModerators({
             color="primary"
             // sx={{ position: "fixed", bottom: 16, right: 16 }}
             onClick={handleClickOpen}
+            sx={{ position: "fixed", bottom: 30, right: 30 }}
           >
             <AddIcon sx={{ mr: 1 }} />
             Add Moderator
           </Fab>
         </>
       )}
-      <List>
-        {moderators.map((moderator) => (
-          <TopicModerator
-            topicName={params.topicName}
-            moderator={moderator}
-            onlyOneEverythingModeratorLeft={onlyOneEverythingModeratorLeft}
-          />
-        ))}
-      </List>
-    </Grid>
+    </>
   );
 }

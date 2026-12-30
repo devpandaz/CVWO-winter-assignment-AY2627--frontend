@@ -1,6 +1,6 @@
-import type { TopicModerator, Permission, } from "~/lib/types";
+import type { TopicModerator, Permission } from "~/lib/types";
 import type { clientAction } from "../routes/protected_routes/topics/topic/moderators/edit";
-import { Button, } from "@mui/material";
+import { Button, Typography } from "@mui/material";
 import { checkUserCanModerate } from "../routes/protected_routes/topics/topic/moderators/utils";
 import { useFetcher } from "react-router";
 import { MODERATOR_PERMISSIONS } from "~/lib/constants";
@@ -22,8 +22,10 @@ import FormControl from "@mui/material/FormControl";
 export type PermissionsCheckboxState = {
   [name in Permission["name"]]: boolean;
 };
-export function ModeratorPermissionsCheckboxes({initialCheckedPermissions: checkedPermissions}: {
-  initialCheckedPermissions: Permission[],
+export function ModeratorPermissionsCheckboxes({
+  initialCheckedPermissions: checkedPermissions,
+}: {
+  initialCheckedPermissions: Permission[];
 }) {
   function getInitialState() {
     const initialState: PermissionsCheckboxState = {
@@ -70,9 +72,6 @@ export function ModeratorPermissionsCheckboxes({initialCheckedPermissions: check
   };
   return (
     <FormControl required sx={{ m: 3 }} component="fieldset" variant="standard">
-      {/* <FormLabel component="legend">
-                Edit Permissions of {moderator.user.name}
-              </FormLabel> */}
       <FormGroup>
         {MODERATOR_PERMISSIONS.map((p) => (
           <>
@@ -86,11 +85,12 @@ export function ModeratorPermissionsCheckboxes({initialCheckedPermissions: check
               }
               label={p.name}
             />
-            {p.description}
+            <Typography variant="subtitle1" gutterBottom>
+              {p.description}
+            </Typography>
           </>
         ))}
       </FormGroup>
-      {/* <FormHelperText>Be careful</FormHelperText> */}
     </FormControl>
   );
 }

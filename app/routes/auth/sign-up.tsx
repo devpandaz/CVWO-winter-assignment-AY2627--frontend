@@ -1,6 +1,8 @@
 import * as React from "react";
 import { Form, redirect } from "react-router";
+import Typography from "@mui/material/Typography";
 import type { Route } from "./+types/sign-up";
+import { Stack } from "@mui/material";
 import Button from "@mui/material/Button";
 import IconButton from "@mui/material/IconButton";
 import OutlinedInput from "@mui/material/OutlinedInput";
@@ -58,49 +60,57 @@ export default function SignUp({ actionData }: Route.ComponentProps) {
     <div>
       <h1>Sign Up</h1>
       <Form method="post">
-        <TextField
-          id="outlined-basic"
-          label="Email"
-          variant="outlined"
-          name="email"
-          type="email"
-        />
-        <TextField
-          id="outlined-basic"
-          label="Username"
-          variant="outlined"
-          name="username"
-        />
-        <FormControl sx={{ m: 1, width: "25ch" }} variant="outlined">
-          <InputLabel htmlFor={`${outlinedPasswordId}-input`}>
-            Password
-          </InputLabel>
-          <OutlinedInput
-            id={`${outlinedPasswordId}-input`}
-            type={showPassword ? "text" : "password"}
-            endAdornment={
-              <InputAdornment position="end">
-                <IconButton
-                  aria-label={
-                    showPassword ? "hide the password" : "display the password"
-                  }
-                  onClick={handleClickShowPassword}
-                  onMouseDown={handleMouseDownPassword}
-                  onMouseUp={handleMouseUpPassword}
-                  edge="end"
-                >
-                  {showPassword ? <VisibilityOff /> : <Visibility />}
-                </IconButton>
-              </InputAdornment>
-            }
-            label="Password"
-            name="password"
+        <Stack spacing={2}>
+          <TextField
+            id="outlined-basic"
+            label="Email"
+            variant="outlined"
+            name="email"
+            type="email"
           />
-        </FormControl>
-        <Button variant="contained" type="submit">
-          Submit
-        </Button>
-        {actionData && <p>{actionData.error}</p>}
+          <TextField
+            id="outlined-basic"
+            label="Username"
+            variant="outlined"
+            name="username"
+          />
+          <FormControl variant="outlined">
+            <InputLabel htmlFor={`${outlinedPasswordId}-input`}>
+              Password
+            </InputLabel>
+            <OutlinedInput
+              id={`${outlinedPasswordId}-input`}
+              type={showPassword ? "text" : "password"}
+              endAdornment={
+                <InputAdornment position="end">
+                  <IconButton
+                    aria-label={
+                      showPassword
+                        ? "hide the password"
+                        : "display the password"
+                    }
+                    onClick={handleClickShowPassword}
+                    onMouseDown={handleMouseDownPassword}
+                    onMouseUp={handleMouseUpPassword}
+                    edge="end"
+                  >
+                    {showPassword ? <VisibilityOff /> : <Visibility />}
+                  </IconButton>
+                </InputAdornment>
+              }
+              label="Password"
+              name="password"
+            />
+          </FormControl>
+          <Button variant="contained" type="submit">
+            Submit
+          </Button>
+          {actionData?.error && (
+            <Typography variant="subtitle1" sx={{ color: "red" }}>
+              {actionData.error}
+            </Typography>
+          )}
+        </Stack>
       </Form>
     </div>
   );
