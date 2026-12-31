@@ -43,7 +43,7 @@ export default function AccountHome({
         Email: {user.email}
       </Typography>
 
-      <Stack spacing={2} sx={{ fontSize: 20 }}>
+      <Stack spacing={2} sx={{ fontSize: 20, width: "fit-content" }}>
         <Link to="/account/change-username">Change Username</Link>
         <Link to="/account/change-password">Change Password</Link>
       </Stack>

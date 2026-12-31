@@ -1,14 +1,17 @@
 import type { User } from "~/lib/types";
 import { fetchResource } from "~/lib/utils";
+import type { SnackbarCloseReason } from "@mui/material/Snackbar";
+import Snackbar from "@mui/material/Snackbar";
 import type { Route } from "./+types/profile";
-import { Card, Typography } from "@mui/material";
+import { Box, Button, Card, Stack, Typography } from "@mui/material";
 import CardContent from "@mui/material/CardContent";
 import CardActions from "@mui/material/CardActions";
-import { Link, Outlet, } from "react-router";
+import { Link, Outlet } from "react-router";
 import { userContext } from "../topics/topic/context";
 import Tabs from "@mui/material/Tabs";
 import Tab from "@mui/material/Tab";
 import { useAppSelector } from "~/hooks";
+import { useState } from "react";
 
 // Client-side middleware
 const setUserContextMiddleware: Route.ClientMiddlewareFunction = async (
@@ -50,15 +53,54 @@ export default function Profile({
 
   const currentUser = useAppSelector((state) => state.user);
 
-  // own profile: everything
+  // own profile: can view everything
   // not own profile: can only view posts & comments
   const isOwnProfile = currentUser?.username == user.name;
 
+  const [copiedProfileURLSnackbarOpen, setCopiedProfileURLSnackbarOpen] =
+    useState(false);
+  const handleCloseCopiedCommentURLSnackbar = (
+    event: React.SyntheticEvent | Event,
+    reason?: SnackbarCloseReason,
+  ) => {
+    if (reason === "clickaway") {
+      return;
+    }
+
+    setCopiedProfileURLSnackbarOpen(false);
+  };
+
   return (
     <>
-      <Card variant="outlined" sx={{mt: 2}}>
+      <Card variant="outlined" sx={{ mt: 2 }}>
         <CardContent>
-          <Typography variant="h6">Username: {user.name}{isOwnProfile && " (you)"}</Typography>
+          <Stack direction="row" spacing={2}>
+            <Typography variant="h6">
+              Username: {user.name}
+              {isOwnProfile && " (you)"}
+            </Typography>
+            <Box>
+              <Button
+                size="small"
+                onClick={async (e) => {
+                  // e.stopPropagation();
+                  await navigator.clipboard.writeText(
+                    `${window.location.origin}/user/${user.name}/posts`,
+                  );
+                  setCopiedProfileURLSnackbarOpen(true);
+                }}
+              >
+                Share
+              </Button>
+              <Snackbar
+                anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
+                open={copiedProfileURLSnackbarOpen}
+                autoHideDuration={5000}
+                onClose={handleCloseCopiedCommentURLSnackbar}
+                message="Copied profile URL to clipboard."
+              />
+            </Box>
+          </Stack>
         </CardContent>
         <CardActions>
           <Tabs value={currentTab} variant="scrollable" scrollButtons="auto">

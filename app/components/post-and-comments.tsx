@@ -467,25 +467,26 @@ export function CommentCard({
           )}
         </IconButton>
 
-        {inView == "post" ? (
-          !commentIsDeleted &&
-          comment.user.name == currentUser?.username && (
-            // only owner of comment can edit comment, NOT EVEN moderator
+        {!commentIsDeleted &&
+          comment.user.name == currentUser?.username &&
+          // only owner of comment can edit comment, NOT EVEN moderator
+          (inView == "post" ? (
+            // in post view, trigger edit like normal
             <Button size="small" onClick={triggerEdit} disabled={editing}>
               Edit
             </Button>
-          )
-        ) : (
-          // in profile view, take user back to post view to edit this comment there
-          <Button
-            component={Link}
-            to={`${window.location.origin}/topics/${topic.name}/posts/${post.ID}?editCommentID=${comment.ID}`}
-            size="small"
-            onClick={(e) => e.stopPropagation()}
-          >
-            Edit
-          </Button>
-        )}
+          ) : (
+            // in profile view, take user back to post view to edit this comment there
+            <Button
+              component={Link}
+              to={`${window.location.origin}/topics/${topic.name}/posts/${post.ID}?editCommentID=${comment.ID}`}
+              size="small"
+              onClick={(e) => e.stopPropagation()}
+            >
+              Edit
+            </Button>
+          ))}
+
         {!commentIsDeleted &&
           (comment.user.name == currentUser?.username ||
             userCanModerate("Posts & Comments")) && (
