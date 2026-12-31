@@ -90,7 +90,7 @@ export default function Profile({
                   setCopiedProfileURLSnackbarOpen(true);
                 }}
               >
-                Share
+                Copy Profile Link
               </Button>
               <Snackbar
                 anchorOrigin={{ vertical: "bottom", horizontal: "right" }}

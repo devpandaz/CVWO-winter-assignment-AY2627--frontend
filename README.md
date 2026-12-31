@@ -1,18 +1,19 @@
-# Welcome to React Router!
+# CVWO Winter Assignment AY26/27: Gossip with Go (GwG)
 
-A modern, production-ready template for building full-stack React applications using React Router.
+Name: Yeo Xian Hui
 
-[![Open in StackBlitz](https://developer.stackblitz.com/img/open_in_stackblitz.svg)](https://stackblitz.com/github/remix-run/react-router-templates/tree/main/default)
+NUS SOC CS Y1S1 (as of when attempting this assignment)
 
-## Features
+**This is the frontend of the web forum written in Go.**
 
-- 🚀 Server-side rendering
-- ⚡️ Hot Module Replacement (HMR)
-- 📦 Asset bundling and optimization
-- 🔄 Data loading and mutations
-- 🔒 TypeScript by default
-<!-- - 🎉 TailwindCSS for styling -->
-- 📖 [React Router docs](https://reactrouter.com/)
+Click for the [backend repo](https://github.com/devpandaz/CVWO-winter-assignment-AY2627--backend).
+
+---
+
+This frontend app uses [React Router Framework Mode](https://reactrouter.com/start/framework/installation) and was bootstrapped with
+```bash
+npx create-react-router@latest my-react-router-app
+```
 
 ## Getting Started
 
@@ -22,6 +23,11 @@ Install the dependencies:
 
 ```bash
 npm install
+```
+
+Create a new file `.env` and populate it with the following environment variable: 
+```
+VITE_API_BASE_URL=[backend API BASE URL, most likely http://localhost:8000]
 ```
 
 ### Development
@@ -34,7 +40,7 @@ npm run dev
 
 Your application will be available at `http://localhost:5173`.
 
-## Building for Production
+<!-- ## Building for Production
 
 Create a production build:
 
@@ -76,12 +82,12 @@ Make sure to deploy the output of `npm run build`
 ├── build/
 │   ├── client/    # Static assets
 │   └── server/    # Server-side code
-```
+```-->
 
-## Styling
+## Technologies
+### UI Component Library
 
-~~This template comes with [Tailwind CSS](https://tailwindcss.com/) already configured for a simple default starting experience. You can use whatever CSS framework you prefer.~~
+This project uses [MUI](https://mui.com/) and [mui-tiptap](https://github.com/sjdemartini/mui-tiptap) for the WYSIWYG editor. 
 
----
-
-Built with ❤️ using React Router.
+### Redux
+This project also uses a bit of [Redux](https://redux.js.org/).

@@ -297,7 +297,10 @@ export function CommentCard({
                   to={`/topics/${topic.name}/posts/${post.ID}`}
                   onClick={(e) => e.stopPropagation()}
                 >
-                  {post.title}
+                  {post.userID === null
+                    ? // post is deleted, but we still show this comment listed under the user profile
+                      "[deleted]"
+                    : post.title}
                 </Link>
               </>
             )}

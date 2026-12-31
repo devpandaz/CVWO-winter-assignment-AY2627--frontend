@@ -12,6 +12,7 @@ import { fetchResource } from "~/lib/utils";
 import { Box, Stack } from "@mui/material";
 import WysiwygEditor from "../../../../../../components/wysiwyg/editor";
 import type { RichTextEditorRef } from "mui-tiptap";
+import { store } from "~/store";
 
 export async function clientAction({
   params,
@@ -47,11 +48,19 @@ export async function clientLoader({
   params,
   context,
 }: Route.ClientLoaderArgs) {
-  const post = await fetchResource<Post>(
+  const post = await fetchResource(
     "get",
     `/topics/${params.topicName}/posts/${params.postID}`,
-  );
-  return { post: post as Post, topic: context.get(topicContext) };
+  ) as Post;
+  if (post.userID === null) {
+    // post has already been deleted, cannot edit
+    return redirect(`/topics/${params.topicName}/posts/${params.postID}`)
+  }
+  if (post.user.name != store.getState().user?.username) {
+    // current user is not owner of post, cannot edit
+    return redirect(`/topics/${params.topicName}/posts/${params.postID}`)
+  }
+  return { post: post, topic: context.get(topicContext) };
 }
 
 export function meta({loaderData}: Route.MetaArgs) {

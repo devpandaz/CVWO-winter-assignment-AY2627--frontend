@@ -6,7 +6,7 @@ export function meta({}: Route.MetaArgs) {
     { title: "Gossip with Go" },
     {
       name: "description",
-      content: "CVWO Winter Assignment 2027",
+      content: "CVWO Winter Assignment 2027: Web Forum",
     },
   ];
 }
@@ -22,7 +22,7 @@ export function HydrateFallback() {
 export default function Home() {
   return (
     <Box sx={{mt: 2}}>
-      <Typography sx={{textAlign: "center"}}>CVWO Winter Assignment 2027: Gossip with Go (GwG)</Typography>
+      <Typography sx={{textAlign: "center"}}>CVWO Winter Assignment 2027: Web Forum - Gossip with Go (GwG)</Typography>
     </Box>
   );
 }
