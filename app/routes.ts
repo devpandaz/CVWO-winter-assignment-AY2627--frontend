@@ -64,6 +64,7 @@ export default [
                     index("routes/protected_routes/account/home.tsx"),
                     route("change-password", "routes/protected_routes/account/change-password.tsx"),
                     route("change-username", "routes/protected_routes/account/change-username.tsx"),
+                    route("delete", "routes/protected_routes/account/delete.tsx"),
                 ]),
             ]),
 
