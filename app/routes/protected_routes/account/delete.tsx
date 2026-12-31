@@ -1,4 +1,4 @@
-import type { Permission } from "~/lib/types";
+
 import { fetchResource } from "~/lib/utils";
 import type { Route } from "./+types/delete";
 import axios from "axios";
