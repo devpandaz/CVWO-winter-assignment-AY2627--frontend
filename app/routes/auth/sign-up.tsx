@@ -39,6 +39,16 @@ export async function clientAction({ request }: Route.ClientActionArgs) {
   }
 }
 
+export function meta({ loaderData }: Route.MetaArgs) {
+  return [
+    { title: `Sign Up` },
+    {
+      name: "description",
+      content: `Sign Up`,
+    },
+  ];
+}
+
 export default function SignUp({ actionData }: Route.ComponentProps) {
   const outlinedPasswordId = React.useId();
   const [showPassword, setShowPassword] = React.useState(false);

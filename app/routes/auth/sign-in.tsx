@@ -54,6 +54,16 @@ export async function clientAction({ request }: Route.ClientActionArgs) {
   }
 }
 
+export function meta({ loaderData }: Route.MetaArgs) {
+  return [
+    { title: `Sign In` },
+    {
+      name: "description",
+      content: `Sign In`,
+    },
+  ];
+}
+
 export default function SignIn({ actionData }: Route.ComponentProps) {
   const passwordId = React.useId();
   const [showPassword, setShowPassword] = React.useState(false);
